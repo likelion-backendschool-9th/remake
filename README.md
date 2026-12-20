@@ -260,7 +260,7 @@ REMAKE/
 
 - **문제:** 식단표가 요청마다 서버에서 다시 그려져(no-store) 탭 이동이 늦고 뒤로 가기 캐시(bfcache)도 쓰지 못했습니다. 처음 정적으로 바꾼 시도는 데이터 요청이 늦게 출발해 오히려 0.2초 느려졌습니다.
 - **해결:** 서버 컴포넌트가 주소 값을 읽으면 응답 전체가 동적이 되는 것이 원인이었습니다. 주소 값을 브라우저에서 읽게 해 정적 HTML로 두고, 첫 데이터 요청을 하이드레이션 전에 출발시켰습니다. 같은 원인이 있던 상세 화면 9개에도 적용했습니다.
-- **검증 및 결과:** 로컬 6회 측정(느린 4G·CPU 4배)에서 탭 이동 1,026~1,235ms → 557~632ms, 뒤로 가기 bfcache 0/6 → 6/6, 목록 → 상세 3화면 모두 6번 다 빨라졌습니다. 운영 서버에서도 식단표와 상세 화면 9개가 정적 응답(`x-nextjs-cache: HIT`)으로 나가고, 뒤로 가기가 6번 모두 bfcache로 복원되는 것을 확인했습니다. [#771](https://github.com/likelion-backendschool-9th/REMAKE/pull/771) · [#772](https://github.com/likelion-backendschool-9th/REMAKE/pull/772)
+- **검증 및 결과:** 로컬 6회 측정(느린 4G·CPU 4배)에서 탭 이동 1,026–1,235ms → 557–632ms, 뒤로 가기 bfcache 0/6 → 6/6, 목록 → 상세 3화면 모두 6번 다 빨라졌습니다. 운영 서버에서도 식단표와 상세 화면 9개가 정적 응답(`x-nextjs-cache: HIT`)으로 나가고, 뒤로 가기가 6번 모두 bfcache로 복원되는 것을 확인했습니다. [#771](https://github.com/likelion-backendschool-9th/REMAKE/pull/771) · [#772](https://github.com/likelion-backendschool-9th/REMAKE/pull/772)
 
 ### 8-2. AI 레시피 품질 검증 — 김종수
 
