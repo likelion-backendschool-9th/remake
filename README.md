@@ -47,13 +47,13 @@ REMAKE는 영수증 인식과 AI를 활용해 식재료의 구매부터 보관, 
 | :---: | :---: | :---: | :---: |
 | [<img src="https://github.com/JUNHORANG.png?size=120" width="100" alt="이준호 GitHub 프로필" />](https://github.com/JUNHORANG) | [<img src="https://github.com/Yunsu0407.png?size=120" width="100" alt="한윤수 GitHub 프로필" />](https://github.com/Yunsu0407) | [<img src="https://github.com/jykim78982.png?size=120" width="100" alt="김재연 GitHub 프로필" />](https://github.com/jykim78982) | [<img src="https://github.com/ureeStar.png?size=120" width="100" alt="최유리 GitHub 프로필" />](https://github.com/ureeStar) |
 | [@JUNHORANG](https://github.com/JUNHORANG) | [@Yunsu0407](https://github.com/Yunsu0407) | [@jykim78982](https://github.com/jykim78982) | [@ureeStar](https://github.com/ureeStar) |
-| PO · FE 리드 · 인증/구독 · 이벤트 | 식단표 · 배포 · CI/CD | 냉장고 · QA · 사용성 테스트 | 공유 · 장바구니 · PM 문서 |
+| PO · Design · Fullstack · 프론트엔드 리드 · 로그인 및 설정 · 이벤트 트래킹 | DevOps · BE · 주간 식단표 | QA · Fullstack · 냉장고 | PM · Fullstack · 공유 레시피 및 장바구니 |
 
 | 이상호 | 김종수 | 이동준 |
 | :---: | :---: | :---: |
 | [<img src="https://github.com/DavidLee534.png?size=120" width="100" alt="이상호 GitHub 프로필" />](https://github.com/DavidLee534) | [<img src="https://github.com/ggwg1121.png?size=120" width="100" alt="김종수 GitHub 프로필" />](https://github.com/ggwg1121) | [<img src="https://github.com/dongjun1580.png?size=120" width="100" alt="이동준 GitHub 프로필" />](https://github.com/dongjun1580) |
 | [@DavidLee534](https://github.com/DavidLee534) | [@ggwg1121](https://github.com/ggwg1121) | [@dongjun1580](https://github.com/dongjun1580) |
-| 알림 · 관리자 · 신고/제재 | BE 리드 · AI 레시피 · ERD | 영수증 · OCR · 식비 |
+| 형상관리 · Fullstack · 알림 및 회원 관리 | 백엔드 리드 · BE · AI 레시피 | BE · 영수증 |
 
 **프로젝트 기간:** 2026.11.11(수) ~ 2026.12.10(목) (30일, 7명)
 
