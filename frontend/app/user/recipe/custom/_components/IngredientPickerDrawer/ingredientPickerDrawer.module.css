@@ -22,11 +22,11 @@
   list-style: none;
 }
 
-/* 한 줄: 체크박스 22 + 사이 12 + 재료 행(높이 60). 줄 전체를 누르면 체크 */
+/* 한 줄: 체크박스 자리 22 + 사이 10 + 재료 행(그림 칸 50×50 + 6 + 글). 줄 전체를 누르면 체크 */
 .row {
   display: flex;
   align-items: center;
-  gap: var(--space-12);
+  gap: var(--space-12); /* 체크박스 20 + 12 = 22 자리 + 10 */
   cursor: pointer;
 }
 

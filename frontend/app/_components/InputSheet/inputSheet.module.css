@@ -1,4 +1,4 @@
-/* 피그마 6. 겹쳐 뜨는 것 > 입력 시트: 좌우 16 여백의 카드, bg/surface, radius/lg, 여백 위 12·옆 14·아래 14,
+/* 피그마 6. 겹쳐 뜨는 것 > 입력 시트: 좌우 16·아래 18 여백의 카드, bg/surface, radius/lg, 여백 위 12·옆 14·아래 14,
    간격 space/16, shadow-modal */
 .layer {
   position: fixed;
@@ -12,7 +12,7 @@
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  padding: 0 var(--space-16) calc(var(--space-16) + env(safe-area-inset-bottom));
+  padding: 0 var(--space-16) calc(1.125rem + env(safe-area-inset-bottom));
 }
 
 .dim {

@@ -118,7 +118,7 @@ function MealPlanSetupBody(options: MealPlanSetupBodyOptions) {
             )}
           />
         </div>
-        <InfoBox className={styles.info}>
+        <InfoBox variant="section" className={styles.info}>
           냉장고 재료 상태에 따라 식단표 일수가 줄어들 수 있어요
         </InfoBox>
       </main>

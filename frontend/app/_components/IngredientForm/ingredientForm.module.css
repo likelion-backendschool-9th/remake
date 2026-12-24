@@ -9,12 +9,15 @@
   background: var(--color-bg-surface);
 }
 
-/* 카드 안 설정형 행: 위 24·아래 23·옆 5(기본 행보다 높다) */
+/* 카드 안 설정형 행: 높이 68 = 위 24 + 글 20 + 아래 23 + 선 1, 옆 5(기본 행보다 높다) */
 .row {
   padding: 1.5rem 0.3125rem 1.4375rem;
+  line-height: 1.25rem;
 }
 
+/* 마지막 행은 아래 선이 없고 높이 64(피그마 카드 90~494) */
 .card > :last-child {
+  padding-bottom: 1.1875rem;
   border-bottom: 0;
 }
 

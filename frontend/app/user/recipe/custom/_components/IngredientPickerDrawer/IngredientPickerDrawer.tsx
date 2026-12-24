@@ -100,6 +100,7 @@ function PickerBody({
                       name={ingredient.name}
                       imageSrc={getIngredientImage(ingredient.categoryCode, ingredient.imageUrl)}
                       imageFrame="square"
+                      imageGap={6}
                       description={description}
                       trailing={
                         <ExpiryLabel status={ingredient.expiryStatus} text={ingredient.dDay} />

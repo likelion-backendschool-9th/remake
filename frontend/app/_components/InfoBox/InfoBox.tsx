@@ -8,8 +8,8 @@ import styles from "./infoBox.module.css";
 
 type InfoBoxProps = {
   /**
-   * 피그마 종류: 회색=gray(커스텀 레시피 안내), 팁=tip(레시피 Tips), 한 줄=inline(입력 아래 ⓘ 안내),
-   * 구역=section(재료 추가·수정·OCR 결과 아래 안내, bg/section·Regular)
+   * 피그마 종류: 회색=gray(관리자 화면 안내), 팁=tip(레시피 Tips), 한 줄=inline(입력 아래 ⓘ 안내),
+   * 구역=section(재료 추가·수정·OCR 결과·커스텀 레시피·식단표 만들기 아래 안내, bg/section·Regular)
    */
   variant?: "gray" | "tip" | "inline" | "section";
   children: ReactNode;

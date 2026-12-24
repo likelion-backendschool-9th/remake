@@ -108,6 +108,7 @@ export function SceneIngredientRow({ row }: { row: (typeof FRIDGE_ROWS)[number] 
         name={row.name}
         imageSrc={getIngredientImage(row.category, row.imageUrl)}
         imageFrame="square"
+        imageGap={10}
         description={row.description}
         trailing={<ExpiryLabel status={row.status} text={row.dDay} />}
       />

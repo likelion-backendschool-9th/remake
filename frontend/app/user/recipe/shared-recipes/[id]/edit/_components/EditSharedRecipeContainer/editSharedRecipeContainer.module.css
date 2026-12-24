@@ -1,12 +1,12 @@
 /* 피그마 p4.1.4.2.1-내 공유 레시피 수정: 공유 작성(p4.1.1.1)과 같은 칸.
    서브 헤더 바로 아래 사진(360×240), 아래 제목 입력, 그 아래 레시피 내용(읽기 전용).
-   아래 여백: 고정 버튼(53)과 고정 영역 아래 여백(24)을 더한다 */
+   아래 여백: Tips와 고정 버튼 사이 36에 고정 버튼(53)과 고정 영역 아래 여백(18)을 더한다 */
 .main {
   display: flex;
   flex: 1;
   flex-direction: column;
   width: 100%;
-  padding-bottom: calc(7.0625rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(6.6875rem + env(safe-area-inset-bottom));
   background: var(--color-bg-surface);
 }
 
@@ -87,12 +87,12 @@
   white-space: nowrap;
 }
 
-/* 제목 입력: 사진 아래 23에 라벨, 라벨·입력칸 사이 10 */
+/* 제목 입력: 사진 아래 18에 라벨, 라벨·입력칸 사이 10. 입력칸 아래는 재료 준비 위 여백 15만 둔다 */
 .titleField {
   display: flex;
   flex-direction: column;
   gap: var(--space-10);
-  padding: 1.4375rem var(--layout-gutter) 0.625rem;
+  padding: 1.125rem var(--layout-gutter) 0;
 }
 
 .titleLabel {

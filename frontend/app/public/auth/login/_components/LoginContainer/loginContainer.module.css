@@ -1,5 +1,5 @@
 /* 피그마 p1-로그인: 내용 폭 328(옆 여백 16)을 화면 세로 가운데에 두고 아래 여백 50만큼 위로 올림.
-   로고·버튼·약관 사이 간격 30 */
+   로고·버튼 사이 30, 버튼·약관 사이 15 */
 .main {
   display: flex;
   align-items: center;
@@ -18,17 +18,19 @@
   padding-bottom: 3.125rem;
 }
 
-/* 로고 그림 110×65, 글자와 간격 15. 글자 GmarketSans Bold 40, 자간 -0.8, text/strong */
+/* 로고 그림 110×65, 글자와 간격 15. 글자 GmarketSans Bold 40, 자간 -0.8, text/strong.
+   GmarketSans는 글자가 줄 위쪽에 치우쳐 있어 글자를 4 내리고(간격 15 + 4), 아래 버튼 위치는 그대로 둔다(-4) */
 .logo {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.9375rem;
+  gap: 1.1875rem;
+  margin-bottom: -0.25rem;
   color: var(--color-text-strong);
   font-family: var(--font-family-logo);
   font-size: 2.5rem;
   font-weight: 700;
-  line-height: normal;
+  line-height: 1;
   letter-spacing: -0.05rem;
 }
 
@@ -91,13 +93,14 @@
 }
 
 /* 피그마 이용 약관/개인 정보 처리 방침: 세로 간격 10, Remake/assist·text/assist.
-   누르는 영역을 넓히려고 위아래 여백 4를 넣고 그만큼 간격을 줄였다(글자 위치는 피그마와 같음) */
+   누르는 영역을 넓히려고 위아래 여백 4를 넣고 그만큼 간격을 줄였다(글자 위치는 피그마와 같음).
+   위 여백 -19 = 묶음 간격 30을 15로 줄이는 -15 + 누르는 영역 -4 */
 .links {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.125rem;
-  margin: -0.25rem 0;
+  margin: -1.1875rem 0 -0.25rem;
 }
 
 .link {

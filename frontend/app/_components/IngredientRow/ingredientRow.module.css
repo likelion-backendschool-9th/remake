@@ -1,4 +1,4 @@
-/* 피그마 7. 목록 행·카드 > 재료 행: 여백 위아래 8, 그림과 글 사이 13px,
+/* 피그마 7. 목록 행·카드 > 재료 행: 여백 위아래 8, 그림과 글 사이는 화면마다 다르다(기본 13),
    그림은 기본 44×29(3:2). 목록 행은 50×50 칸: 1:1 webp는 채우고, 카테고리 그림은 가로에 맞춰 잘리지 않게 둔다.
    이름 Remake/content·text/title, 설명 Remake/assist·text/sub, 간격 space/2, 오른쪽 화살표 16(icon/sub) */
 .row {
@@ -17,6 +17,19 @@
   border: 0;
   background: none;
   text-align: left;
+}
+
+/* 냉장고 목록·재료 수정·OCR 재료 수정 10, 재료 선택 드로워 6, 재료 차감 5 */
+.main[data-gap="10"] {
+  gap: var(--space-10);
+}
+
+.main[data-gap="6"] {
+  gap: var(--space-6);
+}
+
+.main[data-gap="5"] {
+  gap: 0.3125rem;
 }
 
 button.main:focus-visible {

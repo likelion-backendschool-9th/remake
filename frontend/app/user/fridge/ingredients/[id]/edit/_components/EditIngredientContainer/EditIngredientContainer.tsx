@@ -164,6 +164,7 @@ function EditIngredientBody({
           name={ingredient.name}
           imageSrc={getIngredientImage(ingredient.categoryCode, ingredient.imageUrl)}
           imageFrame="square"
+          imageGap={10}
           description={describeIngredient(ingredient)}
         />
         {grouped && (

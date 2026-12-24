@@ -1,5 +1,6 @@
 /* 피그마 p1.2·p1.3.2: 질문 제목 아래 21에 "N개의 재료 제외"(아이콘 18(피그마 14에서 키움, 2026-12-02 사용자 결정) + 간격 4(피그마 7에서 줄임), Remake/title·text/title),
-   개수는 0개면 text/assist, 고르면 text/primary. 그 아래 37에 칩(가로 간격 10, 줄 간격 8) */
+   개수는 0개면 text/assist, 고르면 text/primary. 그 아래 37에 칩.
+   칩 간격은 피그마 가로 9·세로 10. 우리 칩은 테두리 자리 1이 더해져 폭 2·높이 1이 크므로 그만큼 줄여 칩 위치를 맞춘다 */
 .count {
   display: flex;
   align-items: center;
@@ -27,7 +28,7 @@
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-8) var(--space-10);
+  gap: 0.5625rem 0.4375rem;
   margin-top: 2.3125rem;
 }
 

@@ -51,7 +51,7 @@
   margin-top: 0;
 }
 
-/* 피그마 p2.1·p2.2·p3.3·p3.3.1·p3.3.2 입력 카드·재료 목록 아래 안내: bg/section, radius 12, 여백 12,
+/* 피그마 p2.1·p2.2·p3.3·p3.3.1·p3.3.2·p4.1.2·p5.1 입력 카드·재료 목록 아래 안내: bg/section, radius 12, 여백 12,
    아이콘 14 + 간격 6 + Remake/content-regular·text/assist */
 .box[data-variant="section"] {
   padding: var(--space-12);

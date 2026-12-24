@@ -85,6 +85,7 @@ export function IngredientTextSheet({
           errorMessage={shownError}
           autoComplete="off"
           data-autofocus
+          className={styles.field}
         />
         {notes && !shownError && (
           <ul id={notesId} className={styles.notes}>

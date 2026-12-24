@@ -65,11 +65,11 @@
   margin-top: 4.375rem;
 }
 
-/* 냉장고에 넣은 결과 토스트: 아래 고정 버튼(BottomBar, 위 12 + 버튼 53 + 아래 24) 위에 16 */
+/* 냉장고에 넣은 결과 토스트: 아래 고정 버튼(BottomBar, 위 12 + 버튼 53 + 아래 18) 위에 8 */
 .toastArea {
   position: fixed;
   right: 0;
-  bottom: calc(6.0625rem + env(safe-area-inset-bottom));
+  bottom: calc(5.6875rem + env(safe-area-inset-bottom));
   left: 0;
   z-index: var(--z-toast);
   width: 100%;

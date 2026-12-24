@@ -172,12 +172,12 @@ function CustomRecipeForm(props: CustomRecipeFormOptions) {
               className={styles.row}
             />
           </div>
-          <InfoBox className={styles.info}>
+          <InfoBox variant="section" className={styles.info}>
             정보가 구체적일수록 AI가 남은 용량에 딱 맞는 계량법과 재료 상태에 가장 어울리는 맞춤형
             조리법을 만들어 드려요
           </InfoBox>
           {showSupplementNotice && (
-            <InfoBox className={styles.info}>
+            <InfoBox variant="section" className={styles.info}>
               재료 보충이 꺼져 있어 양념 제외 주재료가 2개 이상 필요해요. 재료를 더 고르거나
               설정에서 재료 보충을 켜 주세요.
             </InfoBox>

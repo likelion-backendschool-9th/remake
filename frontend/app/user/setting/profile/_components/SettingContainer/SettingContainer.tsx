@@ -79,7 +79,7 @@ export function SettingContainer(options: SettingContainerOptions) {
           </h2>
           <div className={styles.accountBody}>
             {profile ? (
-              <p className={styles.accountLabel}>{accountLabel}</p>
+              <p className={styles.accountProvider}>{accountLabel}</p>
             ) : (
               <Skeleton width="5.5rem" height="1.25rem" />
             )}

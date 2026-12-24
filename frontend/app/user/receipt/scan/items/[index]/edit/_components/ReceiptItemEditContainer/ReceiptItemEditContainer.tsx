@@ -106,6 +106,7 @@ function ReceiptItemEditBody({ initialSheet = null, ...options }: ReceiptItemEdi
           name={item.name}
           imageSrc={getIngredientImage(item.categoryCode, item.imageUrl)}
           imageFrame="square"
+          imageGap={10}
           description={describeIngredient(detail)}
         />
         <div className={styles.form}>

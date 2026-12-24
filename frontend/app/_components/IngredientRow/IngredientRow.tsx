@@ -14,6 +14,8 @@ type IngredientRowProps = {
   imageSrc: string;
   /** wide=그림 44×29(가격·수량·작은 버튼). square=50×50 칸. 1:1 webp는 칸을 채우고, 카테고리 그림은 가로에 맞춰 3:2로 둔다 */
   imageFrame?: "wide" | "square";
+  /** 그림과 글 사이(px). 피그마 프레임마다 다르다: 냉장고 목록·재료 수정 10, 재료 선택 드로워 6, 재료 차감 5, 그 외 13 */
+  imageGap?: 5 | 6 | 10 | 13;
   /** 이름 아래 회색 글. 예: "냉동실 · 600g". 일부만 색을 바꿀 때(OCR "수량 측정 불가")는 요소로 넘긴다 */
   description?: ReactNode;
   /** 오른쪽 값. 피그마 오른쪽=소비기한(<ExpiryLabel />)·가격·수량·작은 버튼 */
@@ -33,6 +35,7 @@ export function IngredientRow({
   name,
   imageSrc,
   imageFrame = "wide",
+  imageGap = 13,
   description,
   trailing,
   onClick,
@@ -68,11 +71,13 @@ export function IngredientRow({
   return (
     <div className={cx(styles.row, className)}>
       {onClick ? (
-        <button type="button" className={styles.main} onClick={onClick}>
+        <button type="button" className={styles.main} data-gap={imageGap} onClick={onClick}>
           {content}
         </button>
       ) : (
-        <div className={styles.main}>{content}</div>
+        <div className={styles.main} data-gap={imageGap}>
+          {content}
+        </div>
       )}
       {editHref && (
         <IconButton
