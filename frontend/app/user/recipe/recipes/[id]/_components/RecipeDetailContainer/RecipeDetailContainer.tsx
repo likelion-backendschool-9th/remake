@@ -99,6 +99,7 @@ export function RecipeDetailContainer({
     <>
       <SubHeader
         area={90}
+        backHref={RECIPE_HOME_PATH}
         title={recipe?.title}
         isTitleLoading={!recipe}
         right={

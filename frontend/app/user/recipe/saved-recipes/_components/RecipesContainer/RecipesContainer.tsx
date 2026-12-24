@@ -7,7 +7,6 @@ import { ArrowRightIcon } from "@solar-icons/react/linear";
 import { useLiquidGlass } from "@/components/LiquidGlass/useLiquidGlass";
 import { Toast } from "@/components/Toast/Toast";
 import type { GlassEffect } from "@/lib/liquid-glass";
-import { TRANSITION_FORWARD } from "@/lib/nav-transition";
 
 import { QuickRecipeConfirmModal } from "../../../../_components/QuickRecipeConfirmModal/QuickRecipeConfirmModal";
 import { RecipeGenerationStatus } from "../../../../_components/RecipeGenerationStatus/RecipeGenerationStatus";
@@ -128,7 +127,6 @@ export function RecipesContainer({
               className={styles.generator}
               data-kind="custom"
               aria-disabled={isQuotaExhausted || undefined}
-              transitionTypes={[...TRANSITION_FORWARD]}
               onClick={handleCustomClick}
             >
               <GeneratorText

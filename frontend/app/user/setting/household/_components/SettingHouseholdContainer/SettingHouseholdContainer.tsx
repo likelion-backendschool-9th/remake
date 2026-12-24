@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/Button/Button";
+import { SETTINGS_HREF } from "@/lib/navigation";
 
 import { HouseholdSizeField } from "../../../../_components/HouseholdSizeField/HouseholdSizeField";
 import { QuestionLayout } from "../../../../_components/QuestionLayout/QuestionLayout";
@@ -21,6 +22,7 @@ export function SettingHouseholdContainer(options: SettingHouseholdContainerOpti
   return (
     <QuestionLayout
       title="가구원 설정을 해 주세요!"
+      backHref={SETTINGS_HREF}
       footer={
         <Button type="submit" form={FORM_ID} disabled={!isValid} isLoading={isSaving}>
           {/* 값이 맞을 때만 "가구원 N명 저장", 입력 전·범위 밖은 "저장"(피그마는 입력 전에도 "가구원 N명 저장") */}

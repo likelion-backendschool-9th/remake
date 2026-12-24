@@ -23,7 +23,7 @@ type FailurePageProps = {
   action: { label: string; onClick: () => void };
   /** 아래 버튼 바로 위 회색 텍스트 버튼(p3.3 "갤러리에서 고르기"). 없으면 그리지 않는다 */
   secondaryAction?: { label: string; onClick: () => void; disabled?: boolean };
-  /** 헤더 ←. 기본은 router.back()(SubHeader) */
+  /** 헤더 ←. 기본은 이전 화면, 없으면 냉장고(SubHeader) */
   onBack?: () => void;
 };
 

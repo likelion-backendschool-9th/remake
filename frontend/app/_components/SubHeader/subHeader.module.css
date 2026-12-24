@@ -11,8 +11,6 @@
   height: 3.75rem;
   padding: 0 var(--space-16) 0 1.125rem;
   background: var(--color-bg-surface);
-  /* 페이지 푸시 전환 때 서브 헤더는 밀리지 않게(#390) */
-  view-transition-name: sub-header;
 }
 
 :where(.header[data-area="56"]) {
@@ -21,11 +19,6 @@
 
 :where(.header[data-area="90"]) {
   height: 5.625rem;
-}
-
-/* 드로워 등 화면 위 레이어 — 같은 이름이 두 개면 그 이동의 전환이 건너뛰어짐 */
-.headerPlain {
-  view-transition-name: none;
 }
 
 /* 뒤로: 44 터치 영역 왼쪽에 붙인 chevron. 피그마는 8×16·선 2·#000이고 세로획이 화면 x=21~29에 온다.

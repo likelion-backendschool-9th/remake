@@ -9,7 +9,7 @@ import {
 } from "@/components/IngredientForm/IngredientForm";
 import { SubHeader } from "@/components/SubHeader/SubHeader";
 
-import { RECEIPT_TEXT_SHEET_COPY } from "../../../../_lib/scan";
+import { RECEIPT_TEXT_SHEET_COPY, SCAN_RESULT_PATH } from "../../../../_lib/scan";
 import { type ReceiptItemAddOptions, useReceiptItemAddContainer } from "./hook";
 
 import styles from "./receiptItemAddContainer.module.css";
@@ -37,7 +37,7 @@ export function ReceiptItemAddContainer({
 
   return (
     <>
-      <SubHeader area={90} title="재료 추가" />
+      <SubHeader area={90} title="재료 추가" backHref={SCAN_RESULT_PATH} />
       <main className={styles.main} aria-busy={isLoading || undefined}>
         {isLoading ? (
           <IngredientFormSkeleton />

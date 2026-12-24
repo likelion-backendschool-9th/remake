@@ -15,12 +15,13 @@ import styles from "./unsavedRecipeSnackbar.module.css";
  * 결과 화면은 떠나면서 사라지므로 요청이 끝난 뒤의 판단은 떠난 뒤에도 남아 있는 이 레이아웃이 한다(PR #687 리뷰).
  * "저장"을 누르면 그 자리에서 저장(API 34)하고 결과를 토스트로 알린다. 화면을 옮겨도 저장 요청이 끊기지 않도록
  * 저장도 레이아웃에 붙어 있는 이 컴포넌트가 부른다.
+ * data-nav-layer: 화면이 밀리는 동안에도 제자리 맨 위에 떠 있다(globals.css "화면 이동 효과").
  */
 export function UnsavedRecipeSnackbar(options: UnsavedRecipeSnackbarOptions) {
   const { snackbar, toast, handleSave } = useUnsavedRecipeSnackbar(options);
 
   return (
-    <div className={styles.area} role="status" aria-live="polite">
+    <div className={styles.area} role="status" aria-live="polite" data-nav-layer="snackbar">
       {snackbar.value !== null && (
         <Snackbar
           isLeaving={snackbar.isLeaving}

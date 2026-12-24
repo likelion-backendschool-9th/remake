@@ -7,6 +7,7 @@ import { isApiError } from "@/api/errors";
 import { getErrorMessage, getErrorMessageByCode } from "@/lib/error-messages";
 import { track, trackErrorShown } from "@/lib/events";
 import { showFlashToast } from "@/lib/flash-toast";
+import { replaceForward } from "@/lib/nav-transition";
 
 import { subscriptionKeys } from "../../_api/subscription";
 import { showPaymentFailedToast, type Subscription } from "../../_lib/subscription";
@@ -98,7 +99,7 @@ export function useSubscriptionContainer({
       const billingAuth = await prepareBillingAuthMutation.mutateAsync();
       // 토스 창을 열면 토스가 billing-success·billing-fail로 이동시킨다. 개발 모드 가짜 등록만 주소를 돌려준다
       const path = await openBillingAuth(billingAuth.customerKey);
-      if (path) router.replace(path);
+      if (path) replaceForward(router, path);
     } catch (error) {
       if (isApiError(error)) {
         showApiError(error);

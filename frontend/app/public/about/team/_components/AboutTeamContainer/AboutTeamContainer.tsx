@@ -16,7 +16,7 @@ import styles from "./aboutTeamContainer.module.css";
 
 /**
  * 피그마 디자인 > About us(6602:7254). 오픈 그래프 이미지, 프로젝트 소개, 팀원 카드 7장, 아래 "GitHub 이동하기".
- * 로그인 없이 여는 공개 페이지라 ←는 이전 화면, 이 탭에 기록이 없으면 첫 화면(/, 로그인 상태에 따라 로그인·냉장고)으로 간다
+ * 로그인 없이 여는 공개 페이지라 ←는 이전 화면, 앱 안에 이전 화면이 없으면 첫 화면(/, 로그인 상태에 따라 로그인·냉장고)으로 간다
  */
 export function AboutTeamContainer() {
   const goBack = useGoBack("/");

@@ -3,6 +3,7 @@
 import { Button } from "@/components/Button/Button";
 import { ResultState } from "@/components/ResultState/ResultState";
 import type { AllergenCode } from "@/lib/allergens";
+import { SETTINGS_HREF } from "@/lib/navigation";
 
 import { AllergenSelector } from "../../../../_components/AllergenSelector/AllergenSelector";
 import { QuestionLayout } from "../../../../_components/QuestionLayout/QuestionLayout";
@@ -33,7 +34,11 @@ export function ExcludedIngredientsContainer({
 
   if (loadError) {
     return (
-      <QuestionLayout title={TITLE} footer={<Button onClick={loadError.retry}>다시 시도</Button>}>
+      <QuestionLayout
+        title={TITLE}
+        backHref={SETTINGS_HREF}
+        footer={<Button onClick={loadError.retry}>다시 시도</Button>}
+      >
         <ResultState
           variant="error"
           title="제외 재료를 불러오지 못했어요"
@@ -46,7 +51,11 @@ export function ExcludedIngredientsContainer({
   if (!savedCodes) {
     // 지금 값을 받기 전에는 칩을 고르지 못하게 비워 두고 버튼은 불러오는 중으로 둔다
     return (
-      <QuestionLayout title={TITLE} footer={<Button isLoading>0개의 재료 제외</Button>}>
+      <QuestionLayout
+        title={TITLE}
+        backHref={SETTINGS_HREF}
+        footer={<Button isLoading>0개의 재료 제외</Button>}
+      >
         <AllergenSelector selected={NO_SELECTION} onToggle={() => undefined} />
       </QuestionLayout>
     );
@@ -70,6 +79,7 @@ function ExcludedIngredientsForm({
   return (
     <QuestionLayout
       title={TITLE}
+      backHref={SETTINGS_HREF}
       footer={
         <Button onClick={save} isLoading={isSaving}>
           {selected.size}개의 재료 제외

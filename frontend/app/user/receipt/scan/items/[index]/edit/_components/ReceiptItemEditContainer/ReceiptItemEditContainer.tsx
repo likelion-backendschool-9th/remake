@@ -17,7 +17,7 @@ import { SubHeader } from "@/components/SubHeader/SubHeader";
 import { describeIngredient } from "@/lib/ingredient-form";
 import { getIngredientImage } from "@/lib/ingredients";
 
-import { RECEIPT_TEXT_SHEET_COPY, type ScanItem } from "../../../../../_lib/scan";
+import { RECEIPT_TEXT_SHEET_COPY, SCAN_RESULT_PATH, type ScanItem } from "../../../../../_lib/scan";
 import { type ReceiptItemEditOptions, useReceiptItemEditBody } from "./hook";
 
 import styles from "./receiptItemEditContainer.module.css";
@@ -54,7 +54,7 @@ export function ReceiptItemEditContainer({
 function ReceiptItemEditLoading() {
   return (
     <>
-      <SubHeader area={90} title="재료 수정" />
+      <SubHeader area={90} title="재료 수정" backHref={SCAN_RESULT_PATH} />
       <main className={styles.main} aria-busy="true">
         <div className={styles.loadingRow}>
           <Skeleton width="3.125rem" height="3.125rem" radius="var(--radius-xs)" />
@@ -92,6 +92,7 @@ function ReceiptItemEditBody({ initialSheet = null, ...options }: ReceiptItemEdi
       <SubHeader
         area={90}
         title="재료 수정"
+        backHref={SCAN_RESULT_PATH}
         right={
           <IconButton
             icon={<TrashBinTrashIcon strokeWidth={1.8} />}

@@ -7,7 +7,6 @@ import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { ListErrorState } from "@/components/ListErrorState/ListErrorState";
 import { Skeleton } from "@/components/Skeleton/Skeleton";
 import { SubHeader } from "@/components/SubHeader/SubHeader";
-import { TRANSITION_FORWARD } from "@/lib/nav-transition";
 
 import { getNotificationHref, groupByDay, type NotificationItem } from "../../_lib/notifications";
 
@@ -97,7 +96,6 @@ function NotificationGroups({
                   href={href}
                   className={styles.link}
                   onNavigate={openUnread && (() => openUnread(item.id))}
-                  transitionTypes={[...TRANSITION_FORWARD]}
                 >
                   {item.message}
                 </Link>

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { PageTransition } from "@/components/PageTransition/PageTransition";
+
 import { AboutTeamContainer } from "./_components/AboutTeamContainer/AboutTeamContainer";
 
 export const metadata: Metadata = {
@@ -9,5 +11,9 @@ export const metadata: Metadata = {
 
 /** About us 공개 페이지(피그마 디자인 > About us 6602:7254). 로그인 없이 연다 */
 export default function AboutTeamPage() {
-  return <AboutTeamContainer />;
+  return (
+    <PageTransition>
+      <AboutTeamContainer />
+    </PageTransition>
+  );
 }

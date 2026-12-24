@@ -13,7 +13,6 @@ import { SubHeader } from "@/components/SubHeader/SubHeader";
 import { Tab } from "@/components/Tab/Tab";
 import { TextButton } from "@/components/TextButton/TextButton";
 import { Toast } from "@/components/Toast/Toast";
-import { TRANSITION_FORWARD } from "@/lib/nav-transition";
 
 import { recipeResultPath } from "../../../../_lib/recipe-generation";
 import { IngredientSummary } from "../../../_components/IngredientSummary/IngredientSummary";
@@ -364,11 +363,7 @@ function SharedCard({ card }: { card: MySharedRecipeCard }) {
   const isHidden = card.status === "HIDDEN";
   return (
     <li className={styles.cardItem}>
-      <Link
-        href={sharedRecipePath(card.id)}
-        className={styles.card}
-        transitionTypes={[...TRANSITION_FORWARD]}
-      >
+      <Link href={sharedRecipePath(card.id)} className={styles.card}>
         <span className={styles.photo}>
           {card.imageUrl && (
             // 공유 사진 API는 로그인 쿠키가 필요해 Next 이미지 최적화(서버에서 받아 옴)를 거치지 않는다

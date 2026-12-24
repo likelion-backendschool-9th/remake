@@ -6,7 +6,6 @@ import Link from "next/link";
 import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { ListErrorState } from "@/components/ListErrorState/ListErrorState";
 import { Skeleton } from "@/components/Skeleton/Skeleton";
-import { TRANSITION_FORWARD } from "@/lib/nav-transition";
 
 import { IngredientSummary } from "../../../_components/IngredientSummary/IngredientSummary";
 import { SHARED_RECIPES_PATH, sharedRecipePath } from "../../../_lib/recipe";
@@ -65,11 +64,7 @@ function WeeklyTopContent({
         <h2 id="weekly-top-title" className={styles.title}>
           금주의 레시피
         </h2>
-        <Link
-          href={SHARED_RECIPES_PATH}
-          className={styles.more}
-          transitionTypes={[...TRANSITION_FORWARD]}
-        >
+        <Link href={SHARED_RECIPES_PATH} className={styles.more}>
           전체 보기
         </Link>
       </div>
@@ -97,7 +92,6 @@ function WeeklyTopContent({
               <Link
                 href={sharedRecipePath(item.id, { from: "top3", rank: item.rank })}
                 className={styles.card}
-                transitionTypes={[...TRANSITION_FORWARD]}
               >
                 <span className={styles.photo}>
                   {/* 공유 사진 API는 로그인 쿠키가 필요해 Next 이미지 최적화(서버에서 받아 옴)를 거치지 않는다 */}

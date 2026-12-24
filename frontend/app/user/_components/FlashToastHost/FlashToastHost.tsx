@@ -10,12 +10,13 @@ import styles from "./flashToastHost.module.css";
  * /user 공통 레이아웃에 한 번 두는 토스트 자리.
  * showFlashToast로 넣은 토스트를 띄운다(화면 이동 직전·식단표 결과 등).
  * 화면 안 토스트(각 화면 toastArea)보다 한 단 위에 쌓여 겹쳐 읽히지 않게 한다.
+ * data-nav-layer: 화면이 밀리는 동안에도 제자리 맨 위에 떠 있다(globals.css "화면 이동 효과").
  */
 export function FlashToastHost() {
   const toast = useFlashToastHost();
 
   return (
-    <div className={styles.toastArea} role="status" aria-live="polite">
+    <div className={styles.toastArea} role="status" aria-live="polite" data-nav-layer="toast">
       {toast.value && (
         <Toast variant={toast.value.variant} isLeaving={toast.isLeaving} onLeft={toast.remove}>
           {toast.value.message}

@@ -9,7 +9,6 @@ import { NoticeBar } from "@/components/NoticeBar/NoticeBar";
 import { Skeleton } from "@/components/Skeleton/Skeleton";
 import { type TopTab, TopTabs } from "@/components/TopTabs/TopTabs";
 import { cx } from "@/lib/cx";
-import { TRANSITION_FORWARD, TRANSITION_TAB } from "@/lib/nav-transition";
 
 import styles from "./mainHeader.module.css";
 
@@ -29,6 +28,7 @@ type MainHeaderProps = {
 /**
  * 피그마 디자인 시스템 > 1. 앱 틀 > 메인 헤더. 냉장고·영수증·레시피·식단표·장바구니 화면 맨 위.
  * 로고 줄(로고 + 설정) / 알림 띠(있을 때) / 상단 탭. homeHref가 있으면 로고를 눌러 그 화면으로 간다.
+ * data-nav-layer: 상단 탭끼리 옮길 때 헤더는 제자리에 있고 본문만 밀린다(globals.css "화면 이동 효과").
  */
 export function MainHeader({
   tabs,
@@ -40,26 +40,16 @@ export function MainHeader({
   className,
 }: MainHeaderProps) {
   return (
-    <header className={cx(styles.header, className)}>
+    <header className={cx(styles.header, className)} data-nav-layer="main-header">
       <div className={styles.logoRow}>
         {homeHref ? (
-          <Link
-            href={homeHref}
-            className={styles.logoLink}
-            aria-label="REMAKE 냉장고로 이동"
-            transitionTypes={[...TRANSITION_TAB]}
-          >
+          <Link href={homeHref} className={styles.logoLink} aria-label="REMAKE 냉장고로 이동">
             <Logo />
           </Link>
         ) : (
           <Logo />
         )}
-        <IconButton
-          icon={<SettingsIcon />}
-          label="계정"
-          href={settingsHref}
-          transitionTypes={[...TRANSITION_FORWARD]}
-        />
+        <IconButton icon={<SettingsIcon />} label="계정" href={settingsHref} />
       </div>
       {isNoticeLoading ? (
         <div className={styles.noticeRow}>

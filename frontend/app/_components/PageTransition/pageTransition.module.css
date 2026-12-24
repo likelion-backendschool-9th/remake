@@ -1,0 +1,9 @@
+/* 화면 한 장. 안의 헤더·본문·하단 버튼이 화면 영역(layout.module.css .shell) 바로 아래에 있을 때와 똑같이 쌓이도록
+   같은 세로 flex로 채운다. 밀리는 동안 밑에 깔린 화면이 비치지 않게 흰 바탕을 직접 갖는다 */
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  background: var(--color-bg-surface);
+}

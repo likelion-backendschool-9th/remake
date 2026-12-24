@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
-import { pushForward, replaceTab } from "@/lib/nav-transition";
+import { pushForward } from "@/lib/nav-transition";
 
 import { recipeResultPath } from "../../../../_lib/recipe-generation";
 import { RECIPE_HOME_PATH } from "../../../_lib/recipe";
@@ -21,7 +21,7 @@ export function CustomRecipeResultRedirect() {
       if (!/^[1-9]\d*$/.test(resultId) || !Number.isSafeInteger(id)) return;
       pendingId.current = id;
       // 홈 기록의 중계 파라미터를 지워 뒤로 돌아왔을 때 다시 전송되지 않게 한다.
-      replaceTab(router, RECIPE_HOME_PATH);
+      router.replace(RECIPE_HOME_PATH);
       return;
     }
 

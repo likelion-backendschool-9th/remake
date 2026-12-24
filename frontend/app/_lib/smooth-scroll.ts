@@ -55,6 +55,14 @@ export function initNestedSmoothScroll(wrapper: HTMLElement, content: HTMLElemen
   return () => created.destroy();
 }
 
+/** 남은 관성을 끊는다. 스크롤 위치를 바로 옮기기 직전에 부른다(안 끊으면 관성이 옮긴 위치를 덮어쓴다, lib/history-transition) */
+export function stopSmoothScrollInertia() {
+  if (!lenis || stopped) return;
+  // 관성만 끊는 공개 함수가 없어, 멈췄다 바로 켠다
+  lenis.stop();
+  lenis.start();
+}
+
 /** 뒤 화면 스크롤을 막는 동안 멈추고, 풀면 다시 켠다 */
 export function setSmoothScrollStopped(value: boolean) {
   stopped = value;

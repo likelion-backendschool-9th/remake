@@ -17,6 +17,7 @@ import { SubHeader } from "@/components/SubHeader/SubHeader";
 import { Toast } from "@/components/Toast/Toast";
 
 import { RecipeBody } from "../../../../_components/RecipeBody/RecipeBody";
+import { SHARED_RECIPES_PATH } from "../../../../_lib/recipe";
 import {
   DELETE_SHARED_RECIPE_MESSAGE,
   DELETE_SHARED_RECIPE_TITLE,
@@ -75,6 +76,7 @@ export function SharedRecipeDetailContainer(props: SharedRecipeDetailContainerOp
       <SubHeader
         title={recipe?.title ?? (error ? "공유 레시피" : undefined)}
         isTitleLoading={!recipe && !error}
+        backHref={SHARED_RECIPES_PATH}
         right={
           !error && recipe ? (
             // 남의 글은 피그마 신고 깃발(solar flag outline 24), 내 글은 수정·삭제 메뉴라 더보기(⋮ 16)를 둔다

@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/Button/Button";
+import { LOGIN_PATH } from "@/lib/auth/login-redirect";
 
 import { HouseholdSizeField } from "../../../../_components/HouseholdSizeField/HouseholdSizeField";
 import { QuestionLayout } from "../../../../_components/QuestionLayout/QuestionLayout";
@@ -24,6 +25,7 @@ export function HouseholdContainer(options: HouseholdContainerOptions) {
   return (
     <QuestionLayout
       title="가구원 수를 알려 주세요!"
+      backHref={LOGIN_PATH}
       footer={
         <Button type="submit" form={FORM_ID} disabled={!isValid}>
           다음

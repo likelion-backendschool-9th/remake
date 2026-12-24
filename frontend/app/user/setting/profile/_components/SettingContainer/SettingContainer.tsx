@@ -14,7 +14,6 @@ import { SubHeader } from "@/components/SubHeader/SubHeader";
 import { Switch } from "@/components/Switch/Switch";
 import { env } from "@/lib/env";
 import { PRIVACY_POLICY_PATH, TERMS_OF_SERVICE_PATH } from "@/lib/legal/paths";
-import { TRANSITION_FORWARD } from "@/lib/nav-transition";
 import { ABOUT_US_HREF, MY_RECIPES_HREF, SUBSCRIPTION_HREF } from "@/lib/navigation";
 
 import {
@@ -110,11 +109,7 @@ export function SettingContainer(options: SettingContainerOptions) {
           </div>
         </section>
 
-        <Link
-          href={SUBSCRIPTION_HREF}
-          className={styles.premium}
-          transitionTypes={[...TRANSITION_FORWARD]}
-        >
+        <Link href={SUBSCRIPTION_HREF} className={styles.premium}>
           <span className={styles.premiumIcon} aria-hidden="true">
             <Image src="/images/premium-sparkle.svg" alt="" width={18} height={18} />
           </span>
@@ -197,11 +192,7 @@ export function SettingContainer(options: SettingContainerOptions) {
             className={styles.row}
           />
           <div className={styles.about}>
-            <Link
-              href={ABOUT_US_HREF}
-              className={styles.aboutLink}
-              transitionTypes={[...TRANSITION_FORWARD]}
-            >
+            <Link href={ABOUT_US_HREF} className={styles.aboutLink}>
               Remake about us
             </Link>
             <p>version {env.appVersion}</p>

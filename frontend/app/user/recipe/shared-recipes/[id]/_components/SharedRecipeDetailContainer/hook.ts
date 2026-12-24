@@ -18,7 +18,7 @@ import { useScreen } from "@/hooks/useScreen";
 import { useTimedToast } from "@/hooks/useTimedToast";
 import { getErrorMessageByCode } from "@/lib/error-messages";
 import { type ClientEventProperties, track, trackErrorShown } from "@/lib/events";
-import { replaceBack, replaceTab } from "@/lib/nav-transition";
+import { replaceBack, replaceForward } from "@/lib/nav-transition";
 
 import { SHARED_RECIPES_PATH, sharedRecipeEditPath } from "../../../../_lib/recipe";
 import { getSharedErrorMessage } from "../../../_lib/shared-feedback";
@@ -262,7 +262,7 @@ export function useSharedRecipeDetailContainer({
     const nextHref =
       live && sharedRecipeId !== null ? sharedRecipeEditPath(sharedRecipeId) : editHref;
     // 상세와 수정은 같은 방문 기록을 쓴다. 저장 후 상세로 돌아와도 이전 상세가 쌓이지 않는다.
-    if (nextHref) replaceTab(router, nextHref);
+    if (nextHref) replaceForward(router, nextHref);
   };
 
   const handleDeleteConfirm = async () => {
