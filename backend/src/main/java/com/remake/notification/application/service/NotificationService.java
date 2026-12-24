@@ -29,6 +29,7 @@ import com.remake.notification.application.port.in.CreateMealPlanNotificationUse
 import com.remake.notification.application.port.in.DeleteUserNotificationsUseCase;
 import com.remake.notification.application.port.in.GetNotificationSummaryUseCase;
 import com.remake.notification.application.port.in.GetNotificationsUseCase;
+import com.remake.notification.application.port.in.MarkAllNotificationsReadUseCase;
 import com.remake.notification.application.port.in.MarkNotificationReadUseCase;
 import com.remake.notification.application.port.in.RunExpiryNotificationBatchUseCase;
 import com.remake.notification.application.port.out.DeleteNotificationPort;
@@ -52,7 +53,8 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class NotificationService implements GetNotificationSummaryUseCase, GetNotificationsUseCase,
 		RunExpiryNotificationBatchUseCase, CleanupOldNotificationsUseCase, CreateMealPlanNotificationUseCase,
-		DeleteUserNotificationsUseCase, CreateExpirySoonNotificationUseCase, MarkNotificationReadUseCase {
+		DeleteUserNotificationsUseCase, CreateExpirySoonNotificationUseCase, MarkNotificationReadUseCase,
+		MarkAllNotificationsReadUseCase {
 
 	private static final int RETENTION_DAYS = 30;
 	/** 알림 띠에서 세로 페이드로 돌릴 안 읽은 문구 상한 */
@@ -96,6 +98,13 @@ public class NotificationService implements GetNotificationSummaryUseCase, GetNo
 	@Transactional
 	public void markNotificationRead(Long userId, Long notificationId) {
 		saveNotificationPort.markRead(userId, notificationId, LocalDateTime.now(clock));
+	}
+
+	@Override
+	@Transactional
+	public void markAllNotificationsRead(Long userId, LocalDateTime openedAt) {
+		LocalDateTime now = LocalDateTime.now(clock);
+		saveNotificationPort.markAllRead(userId, openedAt == null ? now : openedAt, now);
 	}
 
 	@Override

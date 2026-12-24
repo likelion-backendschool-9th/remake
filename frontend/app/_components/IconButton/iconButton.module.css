@@ -1,4 +1,4 @@
-/* 피그마 2. 버튼 > 아이콘 버튼: 44×44, 아이콘 16·18·20·22·24·28(아이콘마다 다름), 색 icon/default */
+/* 피그마 2. 버튼 > 아이콘 버튼: 44×44, 아이콘 16·18·20·22·24·32(아이콘마다 다름), 색 icon/default */
 .button {
   display: inline-flex;
   flex: none;
@@ -47,9 +47,9 @@
   height: 1.375rem;
 }
 
-.icon[data-size="28"] svg {
-  width: 1.75rem;
-  height: 1.75rem;
+.icon[data-size="32"] svg {
+  width: 2rem;
+  height: 2rem;
 }
 
 .icon[data-size="16"] svg {

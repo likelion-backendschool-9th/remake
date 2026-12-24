@@ -22,7 +22,7 @@
 }
 
 /* 뒤로: 44 터치 영역 왼쪽에 붙인 chevron. 피그마는 8×16·선 2·#000이고 세로획이 화면 x=21~29에 온다.
-   Solar 아이콘(28)은 그림이 상자 가운데(10.5~17.5)에 있어, 7 당겨 그림 가운데를 x=25에 맞춘다.
+   아이콘(32)은 그림이 상자 가운데(12~20)에 있어, 9 당겨 그 자리에 맞춘다.
    음수 margin을 쓰면 전역 svg의 max-width: 100%에 걸려 아이콘이 줄어드니 translate로 옮긴다 */
 .header .back {
   justify-content: flex-start;
@@ -30,7 +30,7 @@
 }
 
 .back svg {
-  translate: -0.4375rem;
+  translate: -0.5625rem;
 }
 
 .title {

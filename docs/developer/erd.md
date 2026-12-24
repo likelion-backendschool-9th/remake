@@ -881,7 +881,7 @@ AI가 만든 레시피 본체. 만든 뒤 수정하지 않음. 담당 김종수(
 | `ingredient_id` | bigint | FK | ingredients | 예 |  | 임박 알림의 재료. 재료가 지워지면 비움 |
 | `meal_plan_id` | bigint | FK | meal_plans | 예 |  | 식단표 완성 알림(`MEAL_PLAN_COMPLETED`)의 식단표. 누르면 p5에서 그 식단표 시작일을 엶. 식단표가 지워지면 비움 |
 | `message` | varchar |  |  | 아니오 |  | 보여줄 문구 |
-| `read_at` | timestamp |  |  | 예 |  | 읽은 시각. 알림 화면(p6)을 열면 안 읽은 알림을 모두 읽음으로 기록 |
+| `read_at` | timestamp |  |  | 예 |  | 처음 읽은 시각. 알림을 누르거나(API 44a) "전체 읽음"을 누를 때(API 44b) 기록. 알림 화면(p6)을 여는 것만으로는 기록하지 않음 |
 | `created_at` | timestamp |  |  | 아니오 |  | 알림 시각 |
 
 ### 25. `events` 이벤트

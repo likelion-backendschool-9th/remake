@@ -68,6 +68,7 @@
 | 43 | GET | `/user/notifications/summary` | 읽음 여부와 관계없이 가장 최근 알림(id·문구·type·완성·실패 시 mealPlanId), 안 읽은 수, 안 읽은 문구 최대 5건(띠 페이드·식단표 감시용) | `-` | `200 { latestId, latestMessage, latestType, latestMealPlanId, unreadCount, unreadMessages: string[] }` (`latestMealPlanId`는 `MEAL_PLAN_COMPLETED`·`MEAL_PLAN_FAILED`) | notifications |
 | 44 | GET | `/user/notifications` | 알림 목록(최근 것부터). 모든 페이지에서 현재 저장된 `read`를 반환하고 읽음 상태를 유지한다 | `?page=0&size=20`. 후속 페이지는 첫 응답의 `openedAt`을 소수 초까지 그대로 전달 | `200 { content: [{ id, type, message, mealPlanId, read, createdAt }], page, size, totalElements, hasNext, openedAt }`(`mealPlanId`는 MEAL_PLAN_COMPLETED·MEAL_PLAN_FAILED, 나머지는 null) | notifications |
 | 44a | PATCH | `/user/notifications/{notificationId}/read` | 본인의 미읽음 알림 한 건을 읽음 처리한다. 반복 요청은 최초 읽음 시각을 유지한다 | `-` | `204`(조건에 맞는 알림이 없어도 동일) | notifications |
+| 44b | PATCH | `/user/notifications/read-all` | 본인의 미읽음 알림을 모두 읽음 처리한다(아직 안 받은 페이지 포함). `openedAt`을 보내면 그 뒤에 도착한 알림은 미읽음으로 둔다. 이미 읽은 알림은 최초 읽음 시각을 유지한다 | `?openedAt=`(API 44 첫 응답 값을 그대로 전달, 없으면 지금까지 온 알림 모두) | `204`(미읽음 알림이 없어도 동일) | notifications |
 
 기기 푸시가 없어 푸시 구독 API는 없어요.
 
@@ -95,7 +96,7 @@
 - 알림 받기 설정은 없어요(PR #702 리뷰, 12/9). 탈퇴하지 않은 회원은 소비기한·저장하지 않은 레시피·식단표 알림을 모두 받아요. `users.notification_enabled` 열은 V52에서 모두 true로 바꿨고 서버는 더 읽지 않아요.
 - 식단표 알림은 05의 생성 작업이 끝날 때 만들어요. 완성 알림은 `notifications.meal_plan_id`에 식단표를 연결하고, 누르면 p5에서 그 식단표 시작일을 열어요. 실패 알림은 식단표 생성 설정 화면으로 가요. `notification_sent`(E66)는 식단표 알림에도 보내요(`notification_type` `meal_plan_completed`·`meal_plan_failed`, `batch_count` 1).
 - `ingredient_expired` 이벤트는 기한 지난 재료를 처음 찾았을 때 한 번만 발행해요. `notification_sent`도 이 작업이 발행해요.
-- 알림 목록(API 44)을 열거나 스크롤해도 읽음 상태는 유지돼요. 스크롤 중 도착한 알림은 다음에 열 때 보여요. 미읽음 알림을 누르면 API 44a로 선택한 한 건만 읽음 처리해요. 식단표 알림은 읽음 요청이 실패해도 해당 화면으로 이동해요.
+- 알림 목록(API 44)을 열거나 스크롤해도 읽음 상태는 유지돼요. 스크롤 중 도착한 알림은 다음에 열 때 보여요. 미읽음 알림을 누르면 API 44a로 선택한 한 건만 읽음 처리해요. 식단표 알림은 읽음 요청이 실패해도 해당 화면으로 이동해요. 목록 맨 위("오늘" 위) "전체 읽음"을 누르면 API 44b로 화면을 열 때까지 온 미읽음 알림을 모두 읽음 처리해요.
 - 30일 지난 알림은 매일 새벽 정리 작업이 지워요.
 - 신고 처리(API 67)는 글 단위예요. 그 글의 PENDING 신고를 모두 DONE으로 하고 `result`·`handled_by`·`handled_at`을 기록해요. VIOLATION이면 `shared_recipes.status = HIDDEN`, DELETED면 `DELETED`이고 둘 다 `user_sanctions`에 다음 단계 한 행(1차 SHARE_BAN 7일·2차 SHARE_BAN 30일·3차 ACCOUNT_BAN 30일·4차 ACCOUNT_BAN 영구)을 넣어요. ACCOUNT_BAN이 적용되면 미종료 구독도 같은 처리에서 즉시 종료해요(#547). 결제 후 7일·혜택 미사용이면 토스 취소·E89만 남기고, 아니면 ENDED·`billing_key` 비움·`users.plan` BASIC·E88 `end_reason`=`account_banned`예요. NO_ISSUE면 글·제재 그대로예요. 대기 신고가 없으면 409 `REPORT_ALREADY_HANDLED`예요.
 - 생성 횟수 조정(API 70)은 늘리면 ADMIN_ADJUST 행(`remaining` = `amount`, 한 달 유효)을 만들어요. 줄이면 `amount` 음수·`remaining` 0 행을 남기고, 남은 보상 행에서 기한 가까운 것부터 빼요(남은 보상보다 많이 줄일 수 없음). `delta` 0·잔여 초과 감소는 `INVALID_INPUT`(400)이에요(#481). 계정 정지(유효한 ACCOUNT_BAN)·탈퇴(`deleted_at`) 회원은 `QUOTA_ADJUST_NOT_ALLOWED`(403)이에요(#482). `FORBIDDEN`은 비 ADMIN이 `/api/v1/admin/**`에 들어올 때만 써요.

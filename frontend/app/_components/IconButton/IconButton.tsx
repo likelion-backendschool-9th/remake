@@ -8,13 +8,13 @@ import styles from "./iconButton.module.css";
 type IconButtonProps = {
   /**
    * Solar 아이콘(색은 버튼이 맞춘다). 피그마 아이콘별 크기·선 굵기(선 굵기는 24 기준 단위):
-   * 뒤로 28 <AltArrowLeftIcon strokeWidth={1.7} />(SubHeader가 그린다), 닫기 16 <CloseIcon strokeWidth={2.25} />,
+   * 뒤로 32 <ChevronLeftIcon />(Solar가 아닌 lucide 모양, SubHeader가 그린다), 닫기 16 <CloseIcon strokeWidth={2.25} />,
    * 더보기 16 <MenuDotsVerticalIcon />(bold), 설정 24 <SettingsIcon />(outline),
    * 별 20 <StarIcon />(bold), 신고 24 <FlagIcon />(outline), 더하기 20 <AddIcon strokeWidth={1.8} />
    */
   icon: ReactNode;
   /** 아이콘 크기(px). 터치 영역은 항상 44×44. 기본 24 */
-  iconSize?: 16 | 18 | 20 | 22 | 24 | 28;
+  iconSize?: 16 | 18 | 20 | 22 | 24 | 32;
   /** 스크린 리더용 이름. 예: "닫기", "뒤로 가기" */
   label: string;
   /** 있으면 링크(이동), 없으면 버튼(동작)으로 그린다. */
@@ -22,7 +22,7 @@ type IconButtonProps = {
   className?: string;
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children">;
 
-/** 피그마 디자인 시스템 > 2. 버튼 > 아이콘 버튼. 44×44 터치 영역 가운데에 아이콘(16·18·20·22·24·28). 헤더·시트 닫기에 쓴다. 서브 헤더 안 위치는 SubHeader가 정한다. */
+/** 피그마 디자인 시스템 > 2. 버튼 > 아이콘 버튼. 44×44 터치 영역 가운데에 아이콘(16·18·20·22·24·32). 헤더·시트 닫기에 쓴다. 서브 헤더 안 위치는 SubHeader가 정한다. */
 export function IconButton({
   icon,
   iconSize = 24,

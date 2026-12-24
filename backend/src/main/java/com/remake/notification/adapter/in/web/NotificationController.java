@@ -23,6 +23,7 @@ import com.remake.global.config.OpenApiConfig;
 import com.remake.global.web.LoginUserId;
 import com.remake.notification.application.port.in.GetNotificationSummaryUseCase;
 import com.remake.notification.application.port.in.GetNotificationsUseCase;
+import com.remake.notification.application.port.in.MarkAllNotificationsReadUseCase;
 import com.remake.notification.application.port.in.MarkNotificationReadUseCase;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -42,6 +43,7 @@ public class NotificationController {
 	private final GetNotificationSummaryUseCase getNotificationSummaryUseCase;
 	private final GetNotificationsUseCase getNotificationsUseCase;
 	private final MarkNotificationReadUseCase markNotificationReadUseCase;
+	private final MarkAllNotificationsReadUseCase markAllNotificationsReadUseCase;
 	private final Clock clock;
 
 	@Operation(summary = "알림 요약", description = "상단 알림 띠용. 가장 최근 문구와 안 읽은 수.")
@@ -59,9 +61,7 @@ public class NotificationController {
 			@Parameter(description = "다음 페이지 요청에서는 첫 페이지 응답의 openedAt을 그대로 전달")
 			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime openedAt) {
 		Pageable pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100));
-		LocalDateTime requestedSnapshot = openedAt == null ? null
-				: openedAt.atZoneSameInstant(clock.getZone()).toLocalDateTime();
-		var result = getNotificationsUseCase.getNotifications(userId, pageable, requestedSnapshot);
+		var result = getNotificationsUseCase.getNotifications(userId, pageable, toLocalDateTime(openedAt));
 		var response = PageResponse.from(result.notifications(), NotificationResponse::from);
 		// 목록의 일반 시각 필드와 달리, 후속 요청에서 같은 기준을 복원하도록 마이크로초를 보존한다.
 		String snapshot = result.openedAt().atZone(clock.getZone()).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
@@ -74,6 +74,20 @@ public class NotificationController {
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void markRead(@LoginUserId Long userId, @PathVariable Long notificationId) {
 		markNotificationReadUseCase.markNotificationRead(userId, notificationId);
+	}
+
+	@Operation(summary = "알림 전체 읽음 처리", description = "로그인한 회원의 미읽음 알림을 모두 읽음 처리합니다. openedAt을 보내면 그 뒤에 도착한 알림은 미읽음으로 둡니다. 이미 읽은 알림은 최초 읽음 시각을 유지합니다.")
+	@PatchMapping("/read-all")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void markAllRead(
+			@LoginUserId Long userId,
+			@Parameter(description = "목록 첫 페이지 응답의 openedAt을 그대로 전달. 없으면 지금까지 온 알림 모두")
+			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime openedAt) {
+		markAllNotificationsReadUseCase.markAllNotificationsRead(userId, toLocalDateTime(openedAt));
+	}
+
+	private LocalDateTime toLocalDateTime(OffsetDateTime openedAt) {
+		return openedAt == null ? null : openedAt.atZoneSameInstant(clock.getZone()).toLocalDateTime();
 	}
 
 	record NotificationPageResponse(List<NotificationResponse> content, int page, int size, long totalElements,

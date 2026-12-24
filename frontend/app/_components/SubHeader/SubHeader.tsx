@@ -2,8 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import { AltArrowLeftIcon } from "@solar-icons/react/linear";
-
+import { ChevronLeftIcon } from "@/components/ChevronLeftIcon/ChevronLeftIcon";
 import { IconButton } from "@/components/IconButton/IconButton";
 import { Skeleton } from "@/components/Skeleton/Skeleton";
 import { useGoBack } from "@/hooks/useGoBack";
@@ -66,8 +65,8 @@ export function SubHeader({
   return (
     <header className={cx(styles.header, className)} data-area={area}>
       <IconButton
-        icon={<AltArrowLeftIcon strokeWidth={1.7} />}
-        iconSize={28}
+        icon={<ChevronLeftIcon />}
+        iconSize={32}
         label="뒤로 가기"
         onClick={onBack ?? goBack}
         className={styles.back}

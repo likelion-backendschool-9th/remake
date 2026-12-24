@@ -880,7 +880,7 @@ One notification created for a member. Owner 이상호 (6 notifications).
 | `ingredient_id` | bigint | FK | ingredients | yes |  | Ingredient of an expiring-soon notification. Cleared when the ingredient is deleted |
 | `meal_plan_id` | bigint | FK | meal_plans | yes |  | Plan of a `MEAL_PLAN_COMPLETED` notification; tapping opens p5 at its start date. Cleared when the plan is deleted |
 | `message` | varchar |  |  | no |  | Text to show |
-| `read_at` | timestamp |  |  | yes |  | Read time. Opening the notification screen marks all unread ones as read |
+| `read_at` | timestamp |  |  | yes |  | First read time. Set when the user taps the notification (API 44a) or "전체 읽음" (API 44b); opening the notification screen does not set it |
 | `created_at` | timestamp |  |  | no |  | Notification time |
 
 ### 25. `events` (Events)

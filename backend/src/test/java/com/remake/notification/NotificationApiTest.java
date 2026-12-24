@@ -51,6 +51,7 @@ class NotificationApiTest extends IntegrationTestSupport {
 		mockMvc.perform(get(BASE)).andExpect(status().isUnauthorized());
 		mockMvc.perform(get(BASE + "/summary")).andExpect(status().isUnauthorized());
 		mockMvc.perform(patch(BASE + "/1/read")).andExpect(status().isUnauthorized());
+		mockMvc.perform(patch(BASE + "/read-all")).andExpect(status().isUnauthorized());
 	}
 
 	@Test
@@ -224,6 +225,60 @@ class NotificationApiTest extends IntegrationTestSupport {
 				.andExpect(jsonPath("$.content[2].read").value(true));
 		mockMvc.perform(as(me, get(BASE + "/summary")))
 				.andExpect(jsonPath("$.unreadCount").value(1));
+	}
+
+	@Test
+	void 전체_읽음은_다음_페이지까지_내_미읽음만_처리하고_최초_읽음_시각을_유지한다() throws Exception {
+		LocalDateTime now = LocalDateTime.now(clock);
+		LocalDateTime firstReadAt = now.minusHours(1);
+		insertNotification(me, "EXPIRED", "이미 읽음", now.minusHours(2), firstReadAt);
+		for (int i = 1; i <= 21; i++) {
+			insertNotification(me, "EXPIRY_SOON", "미읽음" + i, now.minusSeconds(i), null);
+		}
+		insertNotification(other, "EXPIRED", "남의것", now.minusSeconds(1), null);
+		String openedAt = openList();
+
+		clock.advance(Duration.ofMinutes(1));
+		LocalDateTime readAt = LocalDateTime.now(clock);
+		mockMvc.perform(as(me, patch(BASE + "/read-all").param("openedAt", openedAt)))
+				.andExpect(status().isNoContent());
+		clock.advance(Duration.ofMinutes(1));
+		mockMvc.perform(as(me, patch(BASE + "/read-all").param("openedAt", openedAt)))
+				.andExpect(status().isNoContent());
+
+		assertThat(jdbcTemplate.queryForList(
+				"SELECT read_at FROM notifications WHERE user_id = ? AND type = 'EXPIRY_SOON'",
+				LocalDateTime.class, me)).hasSize(21).containsOnly(readAt);
+		assertThat(jdbcTemplate.queryForObject(
+				"SELECT read_at FROM notifications WHERE user_id = ? AND type = 'EXPIRED'",
+				LocalDateTime.class, me)).isEqualTo(firstReadAt);
+		mockMvc.perform(as(me, get(BASE + "/summary"))).andExpect(jsonPath("$.unreadCount").value(0));
+		mockMvc.perform(as(other, get(BASE + "/summary"))).andExpect(jsonPath("$.unreadCount").value(1));
+	}
+
+	@Test
+	void 전체_읽음은_목록을_연_뒤_도착한_알림을_미읽음으로_둔다() throws Exception {
+		// 목록을 연 시각과 같은 시각에 만들어진 알림은 목록에 보이므로 읽음 대상이다.
+		insertNotification(me, "EXPIRY_SOON", "목록에 보인 알림", LocalDateTime.now(clock), null);
+		String openedAt = openList();
+		clock.advance(Duration.ofSeconds(1));
+		insertNotification(me, "MEAL_PLAN_FAILED", "나중에 온 알림", LocalDateTime.now(clock), null);
+
+		mockMvc.perform(as(me, patch(BASE + "/read-all").param("openedAt", openedAt)))
+				.andExpect(status().isNoContent());
+		mockMvc.perform(as(me, get(BASE + "/summary")))
+				.andExpect(jsonPath("$.unreadCount").value(1))
+				.andExpect(jsonPath("$.unreadMessages[0]").value("나중에 온 알림"));
+
+		mockMvc.perform(as(me, patch(BASE + "/read-all"))).andExpect(status().isNoContent());
+		mockMvc.perform(as(me, get(BASE + "/summary"))).andExpect(jsonPath("$.unreadCount").value(0));
+	}
+
+	/** 목록 첫 페이지를 열고 방문 기준 시각을 돌려준다. */
+	private String openList() throws Exception {
+		return JsonPath.read(mockMvc.perform(as(me, get(BASE)))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString(), "$.openedAt");
 	}
 
 	@Test

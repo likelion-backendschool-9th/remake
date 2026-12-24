@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { ListErrorState } from "@/components/ListErrorState/ListErrorState";
 import { Skeleton } from "@/components/Skeleton/Skeleton";
 import { SubHeader } from "@/components/SubHeader/SubHeader";
+import { TextButton } from "@/components/TextButton/TextButton";
 
 import { getNotificationHref, groupByDay, type NotificationItem } from "../../_lib/notifications";
 
@@ -22,6 +23,10 @@ type NotificationsContainerProps = {
   /** 실패 화면의 "다시 시도" */
   onRetry?: () => void;
   onOpenUnread?: (id: number) => void;
+  /** 읽음으로 바꿀 알림이 있는지. false면 "전체 읽음"이 흐려지고 눌리지 않는다 */
+  canReadAll?: boolean;
+  /** 목록 맨 위 "전체 읽음" */
+  onReadAll?: () => void;
   /** 목록 아래(알림이 있을 때만). 실제 화면은 다음 페이지를 받는 공용 LoadMore를 넘긴다 */
   footer?: ReactNode;
 };
@@ -30,6 +35,7 @@ type NotificationsContainerProps = {
  * p6 알림. "오늘", "1일 전" … 묶음으로 보인다(domain-rules 6).
  * 소비기한 알림을 누르면 읽음 처리한다. 식단표 알림은 읽음 처리 요청과 화면 이동을 함께 시작한다.
  * 읽은 알림은 점과 글자를 흐리게 보인다.
+ * 목록 맨 위(첫 묶음 "오늘" 위) "전체 읽음"은 알림이 있을 때만 보이고, 모두 읽었으면 흐려진다.
  * 20개가 넘으면 목록 끝(footer, 공용 LoadMore)에서 이어 받는다(무한 스크롤: 받는 중 스피너, 실패하면 "다시 불러오기", 피그마 없음).
  */
 export function NotificationsContainer({
@@ -38,14 +44,21 @@ export function NotificationsContainer({
   errorMessage = "알림을 불러오지 못했어요",
   onRetry,
   onOpenUnread,
+  canReadAll = false,
+  onReadAll,
   footer,
 }: NotificationsContainerProps) {
   const isLoading = !notifications && !isError;
+  const hasList = !isError && !!notifications?.length;
 
   return (
     <>
       <SubHeader title="알림" backHref="/user/fridge/ingredients" />
-      <main className={styles.main} aria-busy={isLoading || undefined}>
+      <main
+        className={styles.main}
+        aria-busy={isLoading || undefined}
+        data-has-list={hasList || undefined}
+      >
         {isError ? (
           <ListErrorState message={errorMessage} onRetry={onRetry} />
         ) : !notifications ? (
@@ -64,8 +77,13 @@ export function NotificationsContainer({
           </div>
         ) : (
           <>
-            <NotificationGroups notifications={notifications} onOpenUnread={onOpenUnread} />
-            {footer}
+            <TextButton className={styles.readAll} disabled={!canReadAll} onClick={onReadAll}>
+              전체 읽음
+            </TextButton>
+            <div className={styles.groups}>
+              <NotificationGroups notifications={notifications} onOpenUnread={onOpenUnread} />
+              {footer}
+            </div>
           </>
         )}
       </main>

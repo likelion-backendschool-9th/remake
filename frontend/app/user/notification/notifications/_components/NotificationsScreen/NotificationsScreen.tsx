@@ -20,6 +20,8 @@ export function NotificationsScreen() {
       errorMessage={screen.errorMessage}
       onRetry={screen.retry}
       onOpenUnread={(id) => void screen.openUnread(id)}
+      canReadAll={screen.canReadAll}
+      onReadAll={screen.readAll}
       footer={<LoadMore query={screen.query} errorMessage="알림을 더 불러오지 못했어요" />}
     />
   );

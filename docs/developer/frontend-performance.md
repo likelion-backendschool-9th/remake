@@ -107,7 +107,7 @@ if (query.isPending) {
 
 - `useSaveRecipeMutation`, `useUnsaveRecipeMutation`, `useToggleFavoriteMutation`(`app/_hooks/recipes.ts`)
 - `useSharedRecipeSaveMutation`(`app/user/recipe/shared-recipes/[id]/_components/SharedRecipeDetailContainer/hook.ts`)
-- `useMarkNotificationReadMutation`(`app/user/notification/notifications/_components/NotificationsScreen/hook.ts`)
+- `useMarkNotificationReadMutation`, `useMarkAllNotificationsReadMutation`(`app/user/notification/notifications/_components/NotificationsScreen/hook.ts`)
 - `useCartMutation`의 선택 삭제(`app/user/cart/cart-items/_components/CartContainer/hook.ts`). 냉장고로 옮기기는 응답 뒤에 바꿉니다. 실패하면 행과 함께 선택·삭제 모드도 누르기 전으로 되돌립니다.
 - `useDeleteMealSlotMutation`(`app/user/meal-plan/calendar/_components/MealPlanContainer/hook.ts`). 그날 마지막 칸이면 달력의 식단 있는 날 표시도 함께 바꾸고 되돌립니다.
 

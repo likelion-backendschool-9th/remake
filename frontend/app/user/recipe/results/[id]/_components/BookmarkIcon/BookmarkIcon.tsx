@@ -6,7 +6,7 @@ type BookmarkIconProps = {
 /**
  * 피그마 p4.1.3 서브 헤더 오른쪽 lucide/bookmark(24, 선 1.5).
  * 아이콘은 Solar만 쓰는 게 규칙이지만(frontend/AGENTS.md), Solar 북마크 모양이 어색해 사용자 요청(2026-11-28)으로
- * 이 북마크만 lucide 모양을 쓴다. 라이브러리는 들이지 않고 lucide 원본 path(피그마 에셋과 같은 모양)만 옮겼다.
+ * 이 북마크는 lucide 모양을 쓴다. 라이브러리는 들이지 않고 lucide 원본 path(피그마 에셋과 같은 모양)만 옮겼다.
  */
 export function BookmarkIcon({ filled = false }: BookmarkIconProps) {
   return (
