@@ -7,6 +7,7 @@ import { AltArrowLeftIcon, GalleryIcon } from "@solar-icons/react/linear";
 
 import { Badge } from "@/components/Badge/Badge";
 import { Button } from "@/components/Button/Button";
+import { ChevronLeftIcon } from "@/components/ChevronLeftIcon/ChevronLeftIcon";
 import { ConfirmModal } from "@/components/ConfirmModal/ConfirmModal";
 import { InfoBox } from "@/components/InfoBox/InfoBox";
 import { TextButton } from "@/components/TextButton/TextButton";
@@ -114,7 +115,7 @@ function RecipeCard({ report }: { report: ReportDetail }) {
   return (
     <section className={styles.recipe} aria-label="공유 레시피">
       <div className={styles.postHeader}>
-        <AltArrowLeftIcon className={styles.postBackIcon} strokeWidth={1.7} aria-hidden="true" />
+        <ChevronLeftIcon className={styles.postBackIcon} />
         <h3 className={styles.postTitle}>{report.title}</h3>
       </div>
 
