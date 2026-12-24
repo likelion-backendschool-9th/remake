@@ -10,7 +10,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
- * 화면 코드. 이벤트 정의서 41개·프론트 lib/events/screens.ts와 맞춘다.
+ * 화면 코드. 이벤트 정의서 41개·프론트 app/_lib/events/screens.ts와 맞춘다.
  * 서버 EventTracker는 이 enum을 쓰고, 클라이언트 수집 API는 문자열 코드를 그대로 저장한다.
  * UNKNOWN은 알 수 없는 코드용이며, 스케줄 작업처럼 화면이 없으면 track에 null을 넘긴다.
  */
