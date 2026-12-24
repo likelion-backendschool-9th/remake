@@ -117,6 +117,11 @@ class NotificationPersistenceAdapter implements LoadNotificationPort, SaveNotifi
 	}
 
 	@Override
+	public void markAllRead(Long userId, LocalDateTime openedAt, LocalDateTime readAt) {
+		notificationJpaRepository.markAllRead(userId, openedAt, readAt);
+	}
+
+	@Override
 	public int deleteCreatedBefore(LocalDateTime before) {
 		return notificationJpaRepository.deleteByCreatedAtBefore(before);
 	}

@@ -91,6 +91,16 @@ interface NotificationJpaRepository extends JpaRepository<NotificationJpaEntity,
 	void markRead(@Param("userId") Long userId, @Param("notificationId") Long notificationId,
 			@Param("readAt") LocalDateTime readAt);
 
+	// 목록 조회(findByUserIdAndCreatedAtLessThanEqual...)와 같은 범위여야 화면에 보인 알림만 읽음이 된다
+	@Modifying(clearAutomatically = true)
+	@Query("""
+			update NotificationJpaEntity n
+			set n.readAt = :readAt
+			where n.userId = :userId and n.createdAt <= :openedAt and n.readAt is null
+			""")
+	void markAllRead(@Param("userId") Long userId, @Param("openedAt") LocalDateTime openedAt,
+			@Param("readAt") LocalDateTime readAt);
+
 	@Modifying(clearAutomatically = true)
 	@Query("delete from NotificationJpaEntity n where n.createdAt < :before")
 	int deleteByCreatedAtBefore(@Param("before") LocalDateTime before);

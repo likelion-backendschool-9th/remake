@@ -22,4 +22,7 @@ public interface SaveNotificationPort {
 
 	/** 회원 소유의 미읽음 알림 한 건만 읽음 처리한다. */
 	void markRead(Long userId, Long notificationId, LocalDateTime readAt);
+
+	/** 회원 소유의 미읽음 알림 중 openedAt까지 만들어진 것을 모두 읽음 처리한다. */
+	void markAllRead(Long userId, LocalDateTime openedAt, LocalDateTime readAt);
 }
