@@ -43,7 +43,7 @@ export function NoticeBar({ href, isEmpty = false, className, ...options }: Noti
         </span>
       </span>
       {unreadCount > 0 && (
-        <span aria-hidden="true">
+        <span className={styles.count} aria-hidden="true">
           <CountBadge count={unreadCount} />
         </span>
       )}
