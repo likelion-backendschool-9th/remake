@@ -15,7 +15,6 @@ import { Skeleton } from "@/components/Skeleton/Skeleton";
 import { SubHeader } from "@/components/SubHeader/SubHeader";
 import { TextButton } from "@/components/TextButton/TextButton";
 import { dayjs } from "@/lib/dayjs";
-import { TRANSITION_FORWARD } from "@/lib/nav-transition";
 
 import { IngredientSummary } from "../../../_components/IngredientSummary/IngredientSummary";
 import { RECIPE_HOME_PATH, sharedRecipePath } from "../../../_lib/recipe";
@@ -245,7 +244,6 @@ function RankingList({
               rank: item.rank,
             })}
             className={styles.row}
-            transitionTypes={[...TRANSITION_FORWARD]}
           >
             <RankCell item={item} />
             <span className={styles.photo}>

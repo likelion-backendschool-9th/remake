@@ -13,7 +13,6 @@ import { useIsClient } from "@/hooks/useIsClient";
 import { getErrorMessage } from "@/lib/error-messages";
 import { formatDateRange, formatNumber, formatWon } from "@/lib/format";
 import type { GlassEffect } from "@/lib/liquid-glass";
-import { TRANSITION_FORWARD } from "@/lib/nav-transition";
 
 import { TabScreenHeader } from "../../../../_components/TabScreenHeader/TabScreenHeader";
 import { StoreBadge } from "../../../_components/StoreBadge/StoreBadge";
@@ -128,12 +127,7 @@ export function ReceiptsContainer({
                 </span>
                 소비 패턴 확인하기
               </span>
-              <Link
-                href={PATTERNS_PATH}
-                className={styles.toolButton}
-                data-tone="soft"
-                transitionTypes={[...TRANSITION_FORWARD]}
-              >
+              <Link href={PATTERNS_PATH} className={styles.toolButton} data-tone="soft">
                 확인하기
               </Link>
             </div>
@@ -332,11 +326,7 @@ function ReceiptMonthPanel({
               <ul className={styles.receipts}>
                 {week.receipts.map((receipt) => (
                   <li key={receipt.id}>
-                    <Link
-                      href={`${RECEIPTS_PATH}/${receipt.id}`}
-                      className={styles.receipt}
-                      transitionTypes={[...TRANSITION_FORWARD]}
-                    >
+                    <Link href={`${RECEIPTS_PATH}/${receipt.id}`} className={styles.receipt}>
                       <StoreBadge storeCode={receipt.storeCode} decorative />
                       <span className={styles.receiptText}>
                         <span className={styles.storeName}>{receipt.storeName}</span>

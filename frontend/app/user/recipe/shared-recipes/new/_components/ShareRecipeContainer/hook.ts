@@ -12,7 +12,7 @@ import { useRecipeDetailQuery } from "@/hooks/recipes";
 import { useTimedToast } from "@/hooks/useTimedToast";
 import { getErrorMessageByCode } from "@/lib/error-messages";
 import { track, trackErrorShown } from "@/lib/events";
-import { replaceTab } from "@/lib/nav-transition";
+import { replaceForward } from "@/lib/nav-transition";
 
 import type { RecipeContent } from "../../../../_lib/recipe";
 import { sharedRecipePath } from "../../../../_lib/recipe";
@@ -191,7 +191,7 @@ export function useShareRecipeContainer({
     requestLock.current = true;
     try {
       const result = await mutation.mutateAsync({ recipeId, title, image });
-      if (mounted.current) replaceTab(router, sharedRecipePath(result.id));
+      if (mounted.current) replaceForward(router, sharedRecipePath(result.id));
     } catch (error) {
       if (mounted.current) showError(error);
     } finally {

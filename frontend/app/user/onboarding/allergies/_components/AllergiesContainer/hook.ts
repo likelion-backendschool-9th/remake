@@ -11,7 +11,7 @@ import { requestCoachMark } from "@/lib/coach-mark";
 import { getErrorMessage } from "@/lib/error-messages";
 import { track, trackErrorShown } from "@/lib/events";
 import { showFlashToast } from "@/lib/flash-toast";
-import { replaceTab } from "@/lib/nav-transition";
+import { replaceBack, replaceForward } from "@/lib/nav-transition";
 
 import { toggleAllergen } from "../../../../_components/AllergenSelector/AllergenSelector";
 import { useOnboardedRedirect } from "../../../_hooks/useOnboardedRedirect";
@@ -56,14 +56,14 @@ export function useAllergiesContainer({
 
   useEffect(() => {
     // 마친 회원은 냉장고로 가므로, 완료 여부를 확인한 뒤에만 1단계로 돌려보낸다
-    if (live && ready && readHouseholdDraft() === null) replaceTab(router, ONBOARDING_PATH);
+    if (live && ready && readHouseholdDraft() === null) replaceBack(router, ONBOARDING_PATH);
   }, [live, ready, router]);
 
   const complete = () => {
     if (!live) return;
     const householdSize = readHouseholdDraft();
     if (householdSize === null) {
-      replaceTab(router, ONBOARDING_PATH);
+      replaceBack(router, ONBOARDING_PATH);
       return;
     }
     completeOnboardingMutation.mutate(
@@ -76,7 +76,7 @@ export function useAllergiesContainer({
           // 냉장고에 도착하면 사용 가이드(코치 마크)를 한 번 띄운다
           requestCoachMark();
           // 뒤로 가기로 다시 완료 화면에 오지 않게 바꿔 끼운다
-          replaceTab(router, HOME_PATH);
+          replaceForward(router, HOME_PATH);
         },
         onError: (error) => {
           trackErrorShown(error);

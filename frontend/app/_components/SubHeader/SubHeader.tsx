@@ -20,7 +20,7 @@ type SubHeaderProps = {
   /** 화면 제목. 화면의 h1이 된다. 없으면 제목 칸을 비운다. */
   title?: string;
   /**
-   * 뒤로 가기 동작. 기본은 router.back()(이 탭에 기록이 있을 때, 슬라이드 없음).
+   * 뒤로 가기 동작. 기본은 router.back().
    * onBack과 backHref가 같이 있으면 onBack이 이긴다(완료 후 특수 처리 등).
    */
   onBack?: () => void;
@@ -47,11 +47,6 @@ type SubHeaderProps = {
   titleId?: string;
   /** 제목을 불러오는 중이면 제목 자리에 스켈레톤(피그마 p4.1.1-레시피 상세-스켈레톤) */
   isTitleLoading?: boolean;
-  /**
-   * false면 view-transition-name을 붙이지 않는다.
-   * 드로워처럼 화면 SubHeader와 이름이 겹치면 그 이동의 전환이 통째로 건너뛰어지므로 끈다(#390).
-   */
-  shareTransitionName?: boolean;
   className?: string;
 };
 
@@ -65,7 +60,6 @@ export function SubHeader({
   titleAs: Title = "h1",
   titleId,
   isTitleLoading = false,
-  shareTransitionName = true,
   className,
 }: SubHeaderProps) {
   const router = useRouter();
@@ -81,10 +75,7 @@ export function SubHeader({
         });
 
   return (
-    <header
-      className={cx(styles.header, !shareTransitionName && styles.headerPlain, className)}
-      data-area={area}
-    >
+    <header className={cx(styles.header, className)} data-area={area}>
       <IconButton
         icon={<AltArrowLeftIcon strokeWidth={1.7} />}
         iconSize={28}

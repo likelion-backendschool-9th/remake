@@ -18,6 +18,7 @@ import { initSmoothScroll } from "@/lib/smooth-scroll";
 import { prefetchMealPlanOnFirstLoad } from "../user/meal-plan/calendar/_lib/early-meal-plan";
 import { EventTracking } from "./event-tracking";
 import { MswProvider } from "./msw-provider";
+import { NavTransition } from "./nav-transition";
 
 // 상단 탭 화면을 새로 열면 알림 띠 요약을 하이드레이션 전에 부른다(lib/early-notice-summary). 브라우저에서 이 모듈을 처음 읽을 때 한 번
 prefetchNoticeSummaryOnFirstLoad(getQueryClient);
@@ -51,6 +52,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
             {/* 이벤트 수집(app_opened·screen_viewed·큐 내보내기). 화면의 모달 훅보다 먼저 돌도록 children 앞에 둔다 */}
             <EventTracking />
             {children}
+            {/* 화면 이동 효과(#390). 새 화면이 그려진 뒤 스크롤을 되돌리도록 children 뒤에 둔다 */}
+            <NavTransition />
           </MswProvider>
         </NuqsAdapter>
         <ReactQueryDevtools initialIsOpen={false} />

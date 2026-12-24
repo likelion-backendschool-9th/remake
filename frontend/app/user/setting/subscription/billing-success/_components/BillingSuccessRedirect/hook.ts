@@ -9,6 +9,7 @@ import { usageQuotaKeys } from "@/api/usage-quotas";
 import { getErrorMessage, getErrorMessageByCode } from "@/lib/error-messages";
 import { trackErrorShown } from "@/lib/events";
 import { showFlashToast } from "@/lib/flash-toast";
+import { replaceBack } from "@/lib/nav-transition";
 
 import { subscriptionKeys } from "../../../_api/subscription";
 import {
@@ -49,7 +50,7 @@ export function useStartSubscriptionOnReturn({
     if (!authKey || !customerKey) {
       trackErrorShown("BILLING_AUTH_FAILED");
       showFlashToast(getErrorMessageByCode("BILLING_AUTH_FAILED"), "error", SUBSCRIPTION_PATH);
-      router.replace(SUBSCRIPTION_PATH);
+      replaceBack(router, SUBSCRIPTION_PATH);
       return;
     }
     // 개발 모드에서 effect가 두 번 돌아도 startSubscription이 요청을 한 번만 보내고 같은 결과를 준다.
@@ -57,7 +58,7 @@ export function useStartSubscriptionOnReturn({
     void startSubscription({ authKey, customerKey }).then(
       (subscription) => {
         applyStartedSubscription(queryClient, subscription);
-        router.replace(SUBSCRIPTION_PATH);
+        replaceBack(router, SUBSCRIPTION_PATH);
       },
       (error: unknown) => {
         trackErrorShown(error);
@@ -68,7 +69,7 @@ export function useStartSubscriptionOnReturn({
         }
         // ALREADY_SUBSCRIBED 등으로 서버 상태가 화면과 다를 수 있어 구독 관리에서 다시 받는다
         void queryClient.invalidateQueries({ queryKey: subscriptionKeys.all });
-        router.replace(SUBSCRIPTION_PATH);
+        replaceBack(router, SUBSCRIPTION_PATH);
       },
     );
   }, [live, authKey, customerKey, router, queryClient]);

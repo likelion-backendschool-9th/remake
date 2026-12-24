@@ -16,8 +16,6 @@
   margin: 0 auto;
   padding: var(--space-12) var(--space-16) calc(1.125rem + env(safe-area-inset-bottom));
   background: var(--color-bg-surface);
-  /* 페이지 푸시 전환 때 하단 고정 영역은 밀리지 않게(#390) */
-  view-transition-name: bottom-bar;
 }
 
 .bar[data-notice] {

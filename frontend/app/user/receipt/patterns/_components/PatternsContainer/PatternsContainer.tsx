@@ -13,7 +13,6 @@ import { useIsClient } from "@/hooks/useIsClient";
 import { todayInKst } from "@/lib/dayjs";
 import { formatFullDate, formatWon } from "@/lib/format";
 import { formatAmount, getIngredientImage, getStorage } from "@/lib/ingredients";
-import { TRANSITION_FORWARD } from "@/lib/nav-transition";
 
 import {
   CATEGORY_LEGEND,
@@ -115,11 +114,7 @@ function PatternsBody(options: PatternsBodyOptions) {
         <section className={styles.summary} aria-label={`${monthNumber}월 소비`}>
           <div className={styles.summaryText}>
             {/* 버린 식비를 누르면 이번 달 버린 식재료(p3.4.1). 누를 수 있어 파랑(blueprint §6) */}
-            <Link
-              href={`${DISCARDED_PATH}?month=${month}`}
-              className={styles.discarded}
-              transitionTypes={[...TRANSITION_FORWARD]}
-            >
+            <Link href={`${DISCARDED_PATH}?month=${month}`} className={styles.discarded}>
               {monthNumber}월 버린 식비 {formatWon(data.discardedAmount)}
             </Link>
             <p className={styles.total}>{formatWon(data.totalAmount)} 지출</p>

@@ -298,7 +298,7 @@ export function useLiveMealPlan(focusMealPlanId: number | null) {
     return {
       view: "empty",
       remaining: quota.data?.mealPlan.remaining,
-      onCreate: () => router.push(MEAL_PLAN_SETUP_PATH),
+      onCreate: () => pushForward(router, MEAL_PLAN_SETUP_PATH),
     } as const;
   }
   // 알림 진입은 찾는 달이 모두 올 때까지 기다린다(못 찾으면 오늘로 연다)

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { useProfileQuery } from "@/hooks/profile";
 import { HOME_PATH } from "@/lib/auth/login-redirect";
-import { replaceTab } from "@/lib/nav-transition";
+import { replaceForward } from "@/lib/nav-transition";
 
 /**
  * 이미 온보딩을 마친 회원이 온보딩 주소로 들어오면 냉장고로 바로 보낸다(#443, 온보딩은 첫 로그인에만).
@@ -20,7 +20,7 @@ export function useOnboardedRedirect(enabled: boolean) {
   const completed = profile.data?.onboardingCompleted === true;
 
   useEffect(() => {
-    if (enabled && completed) replaceTab(router, HOME_PATH);
+    if (enabled && completed) replaceForward(router, HOME_PATH);
   }, [enabled, completed, router]);
 
   return {

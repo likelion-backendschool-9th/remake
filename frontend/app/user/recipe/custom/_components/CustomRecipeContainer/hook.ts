@@ -15,7 +15,7 @@ import { clearCustomBasket, readCustomBasket, setCustomBasket } from "@/lib/cust
 import { getErrorMessage } from "@/lib/error-messages";
 import { track, trackErrorShown } from "@/lib/events";
 import { formatDDay } from "@/lib/format";
-import { replaceTab, TRANSITION_FORWARD } from "@/lib/nav-transition";
+import { replaceForward, replaceInstantly } from "@/lib/nav-transition";
 
 import { markRecipeQuotaNotice, recipeResultPath } from "../../../../_lib/recipe-generation";
 import { RECIPE_HOME_PATH } from "../../../_lib/recipe";
@@ -265,12 +265,11 @@ export function useCustomRecipeForm({
           clearCustomBasket();
           if (new URL(window.location.href).searchParams.get("from") === "recipe-home") {
             // 직전 기록이 레시피 홈이면 선택 화면만 결과로 교체한다.
-            router.replace(recipeResultPath(data.id), {
-              transitionTypes: [...TRANSITION_FORWARD],
-            });
+            replaceForward(router, recipeResultPath(data.id));
           } else {
             // 다른 화면에서 시작했으면 선택 화면 자리에 홈을 남긴 뒤 결과로 이동한다.
-            replaceTab(router, `${RECIPE_HOME_PATH}?customResult=${data.id}`);
+            // 홈은 거쳐 가기만 하므로 효과 없이 바꾸고, 결과로 갈 때만 밀려 들어온다(CustomRecipeResultRedirect).
+            replaceInstantly(router, `${RECIPE_HOME_PATH}?customResult=${data.id}`);
           }
         },
         onError: (error) => {

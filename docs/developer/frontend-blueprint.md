@@ -351,13 +351,15 @@ Spring API ──(OpenAPI 문서)──> pnpm gen:api ──> app/_api/schema.d.
 - `onClose`에는 닫힌 상태만 반영합니다. 화면이 숨겨질 때도 불리기 때문입니다. 취소 기록 같은 다른 동작은 넣지 않고 취소 버튼용 처리 함수에 넣습니다. 확인 뒤 다른 화면으로 갈 때는 먼저 닫고 이동합니다.
 - 시트가 겹쳐 열려 있으면 가장 위의 것만 닫습니다.
 
-### 7.2 페이지 푸시 전환 (#390)
+### 7.2 화면 이동 효과: 덮으면서 밀기 (#390)
 
-- `/user/**` 화면 이동은 React `<ViewTransition>`과 Next `transitionTypes`를 씁니다. 별도 애니메이션 라이브러리는 없습니다.
-- `/user/**/page.tsx`마다 `app/_components/PageTransition`으로 감쌉니다(layout과 `/user/template`은 목록→상세처럼 같은 영역 안 이동에서 remount되지 않아 enter/exit가 빠짐).
-- 방향 태그(`app/_lib/nav-transition.ts`): `nav-forward`(더 깊은 화면), `nav-back`(명시적 부모 `pushBack`/`replaceBack`), `nav-tab`(상단 탭·리다이렉트성 `replace`). 타입이 없는 이동(`router.back()`, OS·브라우저 뒤로)은 슬라이드하지 않습니다 — `history.back()`은 `transitionTypes`를 받지 못합니다(Next 문서).
-- `SubHeader`의 `backHref`는 이 탭에 이전 기록이 없을 때만 쓰는 `useGoBack` fallback입니다(`replaceBack` + `nav-back`). 기록이 있으면 ←는 기기 뒤로 가기와 같이 `router.back()`입니다. ←에 `Link`/`push`를 쓰지 않습니다(기록이 쌓임).
-- 고정 UI는 그대로 둡니다: `MainHeader` / `SubHeader` / `BottomBar` / flash 토스트 호스트에 `view-transition-name`, `app/globals.css`에서 그룹 애니메이션을 끕니다. 드로워는 `SubHeader`에 `shareTransitionName={false}`를 넘겨 이름이 겹치지 않게 합니다.
+- 모든 화면 이동은 한 가지 효과를 씁니다. 새 화면이 오른쪽에서 들어와 지금 화면을 덮고, 지금 화면은 왼쪽으로 조금 밀리며 어두워집니다. 뒤로 갈 때는 그 반대입니다. React `<ViewTransition>`으로 만들었고(별도 애니메이션 라이브러리 없음), 움직임은 `app/globals.css`의 "화면 이동 효과"에 있습니다.
+- 사용자에게 보이는 `page.tsx`는 모두 `app/_components/PageTransition`으로 감쌉니다: `/user/**` 전체, 로그인, 약관·개인정보, About us, `app/not-found.tsx`(layout과 `/user/template`은 목록→상세처럼 같은 영역 안 이동에서 remount되지 않아 enter/exit가 빠짐). 화면을 요소 하나로 묶어 헤더·본문·하단 버튼이 종이 한 장처럼 함께 움직입니다. 떠나는 화면과 도착하는 화면을 모두 감쌌을 때만 효과가 나오므로, 바로 바뀌어야 하는 화면(스플래시, 소셜 로그인 처리, 관리자)만 감싸지 않습니다.
+- 방향(`app/_lib/nav-transition.ts`): 링크에는 방향을 적지 않습니다. 화면이 바뀔 때마다 `NavTransition`(`AppProviders`)이 두 주소를 비교해 `<html data-nav-direction>`에 방향을 적습니다. 상단 탭끼리는 탭 순서(`tab-next`/`tab-prev`), 나머지는 `forward`입니다. 주소만으로 알 수 없으면 옮기는 코드에서 정합니다: 저장 후 목록으로 돌아가는 것처럼 뒤로 갈 때는 `pushBack`/`replaceBack`, 거쳐 가기만 하는 화면은 `replaceInstantly`를 씁니다. `Link`의 `transitionTypes`나 React `addTransitionType`은 쓰지 않습니다. React는 태그를 다음에 끝나는 화면 갱신에 주는데, 미리 받아 두지 않은 화면으로 갈 때는 다른 갱신이 먼저 끝나 이동에 효과가 빠질 수 있습니다.
+- 뒤로·앞으로 가기(←, 기기·브라우저 뒤로): React는 `popstate` 안에서 시작한 화면 전환을 건너뜁니다. 그 빈틈을 `app/_lib/history-transition.ts`(`NavTransition`이 켬)가 메웁니다. 방문 기록의 앞뒤로 방향을 정하고(상단 탭끼리는 탭 순서), 이벤트가 끝난 뒤 `popstate`를 다시 보내고, 그 기록에서 보던 스크롤 위치로 되돌립니다. Navigation API가 없는 브라우저, 동작 줄이기, 주소(pathname)가 같은 기록 사이, 브라우저가 이미 뒤로 가기 동작을 보여 준 경우에는 끼어들지 않아 화면이 바로 바뀌고 스크롤도 브라우저가 되돌립니다. 다른 곳에서 `popstate`를 직접 다루지 않습니다.
+- `SubHeader`의 `backHref`는 이 탭에 이전 기록이 없을 때만 쓰는 `useGoBack` fallback입니다(`replaceBack`). 기록이 있으면 ←는 기기 뒤로 가기와 같이 `router.back()`입니다. ←에 `Link`/`push`를 쓰지 않습니다(기록이 쌓임).
+- 상단 탭끼리는 `MainHeader`를 제자리에 두고 본문만 움직입니다. 화면 밖에 그리는 것(빠른 사용 버튼, flash 토스트, 저장 안 한 레시피 스낵바)도 함께 밀리지 않습니다. 이런 요소에는 `data-nav-layer`를 붙이고, `app/globals.css`가 이동하는 동안에만 `view-transition-name`을 줍니다. `*.module.css`에는 `view-transition-name`을 쓰지 않습니다. CSS Modules가 이름에 해시를 붙여 전역 규칙이 맞지 않게 됩니다. 이름을 늘 켜 두면 `backdrop-filter`가 뒤 화면을 읽지 못하기도 합니다.
+- React는 새 화면을 찍은 뒤에 `useEffect`를 돌립니다. `data-nav-layer` 요소의 자리를 바꾸는 코드는 `useLayoutEffect`를 씁니다(예: `BottomBar`가 빠른 사용 버튼에 높이를 알림). 그러지 않으면 효과가 끝날 때 요소가 튑니다.
 - `prefers-reduced-motion`이면 움직임을 끕니다. 미지원 브라우저는 애니메이션 없이 이동합니다.
 
 ## 8. 개발 흐름

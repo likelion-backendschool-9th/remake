@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 
 import { reportBottomBarHeight } from "@/lib/bottom-bar-inset";
 import { cx } from "@/lib/cx";
@@ -26,10 +26,12 @@ type BottomBarProps = {
 export function BottomBar({ topNotice, bottomNotice, children, className }: BottomBarProps) {
   const barRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  // 그리자마자 알린다. useEffect로 늦추면 화면 이동 효과가 빠른 사용 버튼을 옛 자리로 찍어, 효과가 끝난 뒤 버튼이 튄다
+  useLayoutEffect(() => {
     const bar = barRef.current;
     if (!bar) return;
     const key = Symbol("bottom-bar");
+    reportBottomBarHeight(key, bar.offsetHeight);
     const observer = new ResizeObserver(() => reportBottomBarHeight(key, bar.offsetHeight));
     observer.observe(bar);
     return () => {

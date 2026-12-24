@@ -91,6 +91,7 @@ export function QuickActionFab({ preview = false, initialOpen = false }: QuickAc
  * (닫을 때는 먼 것부터 내려가며 사라진다). 버튼은 모두 리퀴드 글라스(피그마 GLASS: 굴절·분산·빛 -45°)로 그린다.
  * 바로 가기를 누르거나, 바깥을 누르거나, Esc를 누르거나, 다른 화면으로 가면 닫힌다.
  * 하단 고정 영역이 있는 화면(장바구니·식단표)에서는 그 위에 뜨고, 시트·모달이 열리면 숨는다(CSS).
+ * data-nav-layer: 화면 밖(레이아웃)에 있어, 화면이 밀리는 동안에는 globals.css "화면 이동 효과"가 따로 띄운다.
  */
 function QuickActionMenu({
   pathname,
@@ -125,7 +126,7 @@ function QuickActionMenu({
   } = useQuickActionMenu({ pathname, initialOpen, preview, toggleButton });
 
   return (
-    <nav ref={rootRef} className={styles.root} aria-label="빠른 사용">
+    <nav ref={rootRef} className={styles.root} aria-label="빠른 사용" data-nav-layer="quick-action">
       <button
         ref={toggleRef}
         type="button"
@@ -233,14 +234,7 @@ function QuickActionItem({
     );
   }
   return (
-    <Link
-      ref={ref}
-      href={action.href}
-      className={className}
-      style={style}
-      onClick={onSelect}
-      transitionTypes={["nav-forward"]}
-    >
+    <Link ref={ref} href={action.href} className={className} style={style} onClick={onSelect}>
       {content}
     </Link>
   );

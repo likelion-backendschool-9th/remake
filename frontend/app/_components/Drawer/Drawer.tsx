@@ -63,7 +63,6 @@ export function Drawer({
           titleId={titleId}
           onBack={onClose}
           area={headerArea}
-          shareTransitionName={false}
         />
         <div className={contentClassName ?? styles.content}>{children}</div>
       </OverlayScroll>

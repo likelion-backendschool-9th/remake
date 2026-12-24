@@ -117,13 +117,14 @@ a {
   --os-handle-bg-active: rgba(0, 0, 0, 0.27);
 }
 
-/* —— 페이지 푸시 전환(#390, Next View Transitions Step 3) —— */
+/* —— 화면 이동 효과: 덮으면서 밀기(#390, blueprint §7.2) ——
+   앞으로 갈 때 새 화면이 오른쪽에서 들어와 지금 화면을 덮고, 지금 화면은 조금 밀리며 어두워진다.
+   뒤로 갈 때는 그 반대다. 상단 탭끼리는 헤더를 제자리에 두고 본문만 탭 순서에 맞는 쪽에서 들어온다.
+   화면 한 장의 클래스(nav-page, 나가는 화면은 nav-page-out도)는 components/PageTransition이,
+   방향(<html data-nav-direction>)은 lib/nav-transition이 붙인다. 방향이 없으면 효과 없이 바로 바뀐다. */
 :root {
-  --nav-vt-exit: 150ms;
-  --nav-vt-enter: 210ms;
-  --nav-vt-move: 420ms;
-  /* 화면 폭만큼 밀어야 노트북에서도 푸시가 보인다(60px는 페이드처럼 보임) */
-  --nav-vt-slide: 100%;
+  --nav-vt-duration: 380ms;
+  --nav-vt-ease: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* 전환 중에도 클릭이 살아 페이지에 닿게 한다 */
@@ -131,83 +132,142 @@ a {
   pointer-events: none;
 }
 
-::view-transition-old(.nav-forward) {
-  --slide-offset: calc(-1 * var(--nav-vt-slide));
-  animation:
-    var(--nav-vt-exit) ease-in both nav-vt-fade reverse,
-    var(--nav-vt-move) ease-in-out both nav-vt-slide reverse;
-}
-::view-transition-new(.nav-forward) {
-  --slide-offset: var(--nav-vt-slide);
-  animation:
-    var(--nav-vt-enter) ease-out var(--nav-vt-exit) both nav-vt-fade,
-    var(--nav-vt-move) ease-in-out both nav-vt-slide;
+/* 넓은 화면에서 밀리는 화면이 480 틀 밖(배경·QR 안내 위)으로 나가지 않게 가로만 자른다.
+   세로는 자르지 않는다(하단 고정 버튼이 화면 상자 밖에 걸릴 수 있음) */
+::view-transition-group(.nav-page) {
+  overflow-x: clip;
 }
 
-::view-transition-old(.nav-back) {
-  --slide-offset: var(--nav-vt-slide);
-  animation:
-    var(--nav-vt-exit) ease-in both nav-vt-fade reverse,
-    var(--nav-vt-move) ease-in-out both nav-vt-slide reverse;
-}
-::view-transition-new(.nav-back) {
-  --slide-offset: calc(-1 * var(--nav-vt-slide));
-  animation:
-    var(--nav-vt-enter) ease-out var(--nav-vt-exit) both nav-vt-fade,
-    var(--nav-vt-move) ease-in-out both nav-vt-slide;
+::view-transition-old(.nav-page),
+::view-transition-new(.nav-page) {
+  animation-name: none;
+  animation-duration: var(--nav-vt-duration);
+  animation-timing-function: var(--nav-vt-ease);
+  animation-fill-mode: both;
 }
 
-/* 상단 탭·리다이렉트: 짧은 페이드만 */
-::view-transition-old(.nav-tab) {
-  animation: var(--nav-vt-exit) ease-in both nav-vt-fade reverse;
+/* 앞으로 가기, 오른쪽 탭으로 */
+html[data-nav-direction="forward"]::view-transition-new(.nav-page),
+html[data-nav-direction="tab-next"]::view-transition-new(.nav-page) {
+  animation-name: nav-cover-from-right;
 }
-::view-transition-new(.nav-tab) {
-  animation: var(--nav-vt-enter) ease-out var(--nav-vt-exit) both nav-vt-fade;
+html[data-nav-direction="forward"]::view-transition-old(.nav-page),
+html[data-nav-direction="tab-next"]::view-transition-old(.nav-page) {
+  animation-name: nav-sink-left;
 }
 
-@keyframes nav-vt-fade {
+/* 왼쪽 탭으로 */
+html[data-nav-direction="tab-prev"]::view-transition-new(.nav-page) {
+  animation-name: nav-cover-from-left;
+}
+html[data-nav-direction="tab-prev"]::view-transition-old(.nav-page) {
+  animation-name: nav-sink-right;
+}
+
+/* 뒤로 가기: 나가는 화면이 위에 있어야 밑의 이전 화면이 드러난다 */
+html[data-nav-direction="back"]::view-transition-group(.nav-page-out) {
+  z-index: 1;
+}
+html[data-nav-direction="back"]::view-transition-old(.nav-page) {
+  animation-name: nav-uncover-right;
+}
+html[data-nav-direction="back"]::view-transition-new(.nav-page) {
+  animation-name: nav-rise-from-left;
+}
+
+@keyframes nav-cover-from-right {
   from {
-    filter: blur(2px);
-    opacity: 0;
-  }
-  to {
-    filter: blur(0);
-    opacity: 1;
+    translate: 100%;
   }
 }
-
-@keyframes nav-vt-slide {
+@keyframes nav-cover-from-left {
   from {
-    translate: var(--slide-offset);
+    translate: -100%;
   }
+}
+@keyframes nav-uncover-right {
   to {
-    translate: 0;
+    translate: 100%;
+  }
+}
+@keyframes nav-sink-left {
+  to {
+    filter: brightness(0.86);
+    translate: -28%;
+  }
+}
+@keyframes nav-sink-right {
+  to {
+    filter: brightness(0.86);
+    translate: 28%;
+  }
+}
+@keyframes nav-rise-from-left {
+  from {
+    filter: brightness(0.86);
+    translate: -28%;
   }
 }
 
-/* 헤더·하단·토스트는 같이 밀리지 않게 고정 */
-::view-transition-group(site-header),
-::view-transition-group(sub-header),
-::view-transition-group(bottom-bar),
-::view-transition-group(toast-layer) {
+/* 화면과 함께 밀리면 안 되는 것(data-nav-layer)에 이름을 줘 따로 띄운다. 이름은 여기서만 정한다:
+   *.module.css에 쓰면 CSS Modules가 이름에 해시를 붙여 아래 규칙이 맞지 않는다.
+   이동하는 동안에만 준다: 이름이 있으면 안의 backdrop-filter(빠른 사용 버튼의 유리)가 뒤 화면을 읽지 못한다. */
+html:active-view-transition[data-nav-direction^="tab-"] [data-nav-layer="main-header"] {
+  view-transition-name: main-header;
+}
+html:active-view-transition [data-nav-layer="quick-action"] {
+  view-transition-name: quick-action;
+}
+html:active-view-transition [data-nav-layer="toast"] {
+  view-transition-name: toast;
+}
+html:active-view-transition [data-nav-layer="snackbar"] {
+  view-transition-name: snackbar;
+}
+
+::view-transition-group(main-header) {
   animation: none;
-  z-index: 100;
+  z-index: 1;
 }
-/* old를 display:none 하면 스냅샷이 비어 알림 띠·헤더가 탭 이동마다 깜박인다.
-   투명만 두고 new를 겹쳐 그려 고정 영역을 유지한다(#390 / PR #720). */
-::view-transition-old(site-header),
-::view-transition-old(sub-header),
-::view-transition-old(bottom-bar),
-::view-transition-old(toast-layer) {
+::view-transition-group(toast),
+::view-transition-group(snackbar) {
+  animation: none;
+  z-index: 2;
+}
+/* 빠른 사용 버튼은 하단 고정 버튼이 있는 탭(식단표·장바구니)과 없는 탭에서 높이가 달라, 본문과 같은 빠르기로 옮긴다.
+   탭끼리는 본문 위에 떠 있고, 상세로 가거나 돌아올 때는 자기 화면과 함께 덮이고 드러난다 */
+::view-transition-group(quick-action) {
+  animation-duration: var(--nav-vt-duration);
+  animation-timing-function: var(--nav-vt-ease);
+}
+html[data-nav-direction^="tab-"]::view-transition-group(quick-action) {
+  z-index: 1;
+}
+
+/* 양쪽 화면에 다 있으면 새 것만 보인다. old를 display: none 하면 고정 영역이 이동할 때마다 깜박여 투명하게만 둔다(PR #720) */
+::view-transition-old(main-header),
+::view-transition-old(quick-action),
+::view-transition-old(toast),
+::view-transition-old(snackbar) {
   animation: none;
   opacity: 0;
 }
-::view-transition-new(site-header),
-::view-transition-new(sub-header),
-::view-transition-new(bottom-bar),
-::view-transition-new(toast-layer) {
-  animation: none;
+::view-transition-old(quick-action):only-child {
   opacity: 1;
+}
+::view-transition-new(main-header),
+::view-transition-new(quick-action),
+::view-transition-new(toast),
+::view-transition-new(snackbar) {
+  animation: none;
+}
+
+/* 화면 영역 밖(넓은 화면의 배경·QR 안내)은 그대로 둔다 */
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
