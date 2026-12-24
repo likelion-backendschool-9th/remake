@@ -675,6 +675,26 @@ export interface paths {
         patch: operations["markRead"];
         trace?: never;
     };
+    "/api/v1/user/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * 알림 전체 읽음 처리
+         * @description 로그인한 회원의 미읽음 알림을 모두 읽음 처리합니다. openedAt을 보내면 그 뒤에 도착한 알림은 미읽음으로 둡니다. 이미 읽은 알림은 최초 읽음 시각을 유지합니다.
+         */
+        patch: operations["markAllRead"];
+        trace?: never;
+    };
     "/api/v1/user/ingredients/{id}": {
         parameters: {
             query?: never;
@@ -4263,6 +4283,43 @@ export interface operations {
             path: {
                 notificationId: number;
             };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 오류 응답 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    markAllRead: {
+        parameters: {
+            query?: {
+                /** @description 목록 첫 페이지 응답의 openedAt을 그대로 전달. 없으면 지금까지 온 알림 모두 */
+                openedAt?: string;
+            };
+            header?: {
+                /** @description 클라이언트 플랫폼 */
+                "X-Client-Platform"?: "TWA" | "PWA" | "WEB";
+                /** @description 앱 버전 */
+                "X-App-Version"?: string;
+                /** @description 현재 화면 코드 */
+                "X-Screen"?: string;
+            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;

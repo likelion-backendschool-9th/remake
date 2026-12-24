@@ -5,6 +5,7 @@ import {
   type QueryClient,
   useInfiniteQuery,
   useMutation,
+  useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
 
@@ -16,7 +17,12 @@ import { track } from "@/lib/events";
 import { showFlashToast } from "@/lib/flash-toast";
 
 import { type NotificationItem, toNotificationItem } from "../../_lib/notifications";
-import { fetchNotificationPage, markNotificationRead, type NotificationPageData } from "./api";
+import {
+  fetchNotificationPage,
+  markAllNotificationsRead,
+  markNotificationRead,
+  type NotificationPageData,
+} from "./api";
 
 type NotificationPageParam = { page: number; openedAt?: string };
 const initialPageParam: NotificationPageParam = { page: FIRST_PAGE };
@@ -74,10 +80,10 @@ function useNotificationListQuery() {
 
 type NotificationListData = InfiniteData<NotificationPageData, NotificationPageParam>;
 
-/** 목록 캐시(모든 페이지)에서 알림 하나의 읽음 값만 바꾼다. 목록이 없으면 undefined */
-function setNotificationRead(
+/** 목록 캐시(모든 페이지)에서 고른 알림의 읽음 값만 바꾼다. 목록이 없으면 undefined */
+function setNotificationsRead(
   queryClient: QueryClient,
-  notificationId: number,
+  isTarget: (notificationId: number) => boolean,
   read: boolean,
 ): NotificationListData | undefined {
   return queryClient.setQueryData<NotificationListData>(
@@ -87,9 +93,7 @@ function setNotificationRead(
         ...list,
         pages: list.pages.map((page) => ({
           ...page,
-          content: page.content.map((item) =>
-            item.id === notificationId ? { ...item, read } : item,
-          ),
+          content: page.content.map((item) => (isTarget(item.id) ? { ...item, read } : item)),
         })),
       },
   );
@@ -105,15 +109,15 @@ function useMarkNotificationReadMutation() {
     mutationFn: markNotificationRead,
     onMutate: async (notificationId) => {
       await queryClient.cancelQueries({ queryKey: notificationKeys.list() });
-      setNotificationRead(queryClient, notificationId, true);
+      setNotificationsRead(queryClient, (id) => id === notificationId, true);
     },
     onError: (_error, notificationId) => {
-      setNotificationRead(queryClient, notificationId, false);
+      setNotificationsRead(queryClient, (id) => id === notificationId, false);
     },
     onSuccess: async (_data, notificationId) => {
       const listKey = notificationKeys.list();
       await queryClient.cancelQueries({ queryKey: listKey });
-      const updated = setNotificationRead(queryClient, notificationId, true);
+      const updated = setNotificationsRead(queryClient, (id) => id === notificationId, true);
       // 식단표로 이동했다 돌아온 사이 첫 페이지 요청이 시작됐다면 서버의 읽음 상태로 다시 받는다.
       if (!updated) void queryClient.refetchQueries({ queryKey: listKey, type: "active" });
       void queryClient.invalidateQueries({ queryKey: notificationKeys.summary() });
@@ -122,12 +126,56 @@ function useMarkNotificationReadMutation() {
 }
 
 /**
- * 알림 화면 실제 연결: 목록(API 44)과 읽지 않은 알림 열기(읽음 처리, 같은 알림은 한 번에 한 번만).
+ * 전체 읽음 처리(API 44b). 누르자마자 받은 목록을 모두 읽음으로 바꾸고, 실패하면 바꾼 알림만 되돌린다.
+ * 성공하면 그 사이 더 받은 페이지까지 다시 읽음으로 맞춘다.
+ */
+function useMarkAllNotificationsReadMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      markAllNotificationsRead(
+        queryClient.getQueryData<NotificationListData>(notificationKeys.list())?.pages[0]?.openedAt,
+      ),
+    onMutate: async () => {
+      const listKey = notificationKeys.list();
+      await queryClient.cancelQueries({ queryKey: listKey });
+      const list = queryClient.getQueryData<NotificationListData>(listKey);
+      const unreadIds = new Set(
+        list?.pages.flatMap((page) =>
+          page.content.filter((item) => !item.read).map((item) => item.id),
+        ),
+      );
+      setNotificationsRead(queryClient, () => true, true);
+      return { unreadIds };
+    },
+    onError: (_error, _variables, context) => {
+      setNotificationsRead(queryClient, (id) => context?.unreadIds.has(id) ?? false, false);
+    },
+    onSuccess: async () => {
+      const listKey = notificationKeys.list();
+      await queryClient.cancelQueries({ queryKey: listKey });
+      const updated = setNotificationsRead(queryClient, () => true, true);
+      // 다른 화면에 다녀온 사이 첫 페이지 요청이 시작됐다면 서버의 읽음 상태로 다시 받는다.
+      if (!updated) void queryClient.refetchQueries({ queryKey: listKey, type: "active" });
+      void queryClient.invalidateQueries({ queryKey: notificationKeys.summary() });
+    },
+  });
+}
+
+/**
+ * 알림 화면 실제 연결: 목록(API 44), 읽지 않은 알림 열기(읽음 처리, 같은 알림은 한 번에 한 번만), 전체 읽음.
  * 다음 페이지·재조회가 실패해도 캐시에 받은 목록이 있으면 그대로 둔다(data === undefined일 때만 오류 화면).
  */
 export function useNotificationsScreen() {
   const query = useNotificationListQuery();
   const { mutateAsync: markRead } = useMarkNotificationReadMutation();
+  const readAllMutation = useMarkAllNotificationsReadMutation();
+  // 아직 안 받은 페이지에만 안 읽은 알림이 있을 때를 위해 전체 개수도 본다. 못 받아도 목록은 그대로 쓴다
+  const { data: unreadCount = 0 } = useQuery({
+    ...notificationSummaryOptions,
+    select: (summary) => summary.unreadCount,
+    throwOnError: false,
+  });
   const pending = useRef(new Set<number>());
 
   async function openUnreadNotification(id: number) {
@@ -142,6 +190,10 @@ export function useNotificationsScreen() {
     }
   }
 
+  const hasUnread =
+    query.data?.some((item) => !item.read) ||
+    (query.hasNextPage && unreadCount > 0 && !readAllMutation.isSuccess);
+
   return {
     /** 목록 끝의 LoadMore가 다음 페이지를 받는 데 쓴다 */
     query,
@@ -150,5 +202,12 @@ export function useNotificationsScreen() {
     errorMessage: getErrorMessage(query.error),
     retry: () => void query.refetch(),
     openUnread: openUnreadNotification,
+    /** 읽음으로 바꿀 알림이 있는지. 없으면 "전체 읽음"을 누를 수 없다 */
+    canReadAll: Boolean(hasUnread) && !readAllMutation.isPending,
+    readAll: () =>
+      readAllMutation.mutate(undefined, {
+        onError: () =>
+          showFlashToast("알림을 모두 읽음 처리하지 못했어요. 다시 시도해 주세요.", "error"),
+      }),
   };
 }

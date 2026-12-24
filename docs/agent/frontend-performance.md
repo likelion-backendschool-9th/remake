@@ -107,7 +107,7 @@ Current optimistic mutations:
 
 - `useSaveRecipeMutation`, `useUnsaveRecipeMutation`, `useToggleFavoriteMutation` (`app/_hooks/recipes.ts`)
 - `useSharedRecipeSaveMutation` (`app/user/recipe/shared-recipes/[id]/_components/SharedRecipeDetailContainer/hook.ts`)
-- `useMarkNotificationReadMutation` (`app/user/notification/notifications/_components/NotificationsScreen/hook.ts`)
+- `useMarkNotificationReadMutation`, `useMarkAllNotificationsReadMutation` (`app/user/notification/notifications/_components/NotificationsScreen/hook.ts`)
 - Select-delete in `useCartMutation` (`app/user/cart/cart-items/_components/CartContainer/hook.ts`). Moving to the fridge still changes the list after the response. On failure, the rows, the selection, and delete mode all go back to how they were before the tap.
 - `useDeleteMealSlotMutation` (`app/user/meal-plan/calendar/_components/MealPlanContainer/hook.ts`). When it removes the last slot of a day, it also updates and restores that date in the calendar's days-with-meals.
 

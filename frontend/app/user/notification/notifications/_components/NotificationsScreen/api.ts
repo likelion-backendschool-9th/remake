@@ -27,3 +27,12 @@ export async function markNotificationRead(notificationId: number) {
     }),
   );
 }
+
+/** 알림 전체 읽음 처리(API 44b). 목록 첫 응답의 openedAt을 보내, 화면을 연 뒤 도착한 알림은 안 읽음으로 남긴다 */
+export async function markAllNotificationsRead(openedAt?: string) {
+  return unwrap(
+    await api.PATCH("/api/v1/user/notifications/read-all", {
+      params: { query: { openedAt } },
+    }),
+  );
+}
