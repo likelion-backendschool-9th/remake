@@ -1,15 +1,23 @@
-/* 피그마 1. 앱 틀 > 소셜 로그인 버튼: 높이 43, radius/sm, 간격 space/10, Remake/subheader */
+/* 피그마 1. 앱 틀 > 소셜 로그인 버튼: 높이 43(누르는 영역 44로 키움), radius/sm, Remake/subheader.
+   아이콘은 왼쪽 15에 고정하고 글자는 버튼 가운데 */
 .button {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-10);
   width: 100%;
   min-height: 2.75rem;
   padding: 0 var(--space-16);
   border: 0;
   border-radius: var(--radius-sm);
   font: var(--font-subheader);
+}
+
+.icon {
+  position: absolute;
+  top: 50%;
+  left: 0.9375rem;
+  transform: translateY(-50%);
 }
 
 /* 글자색은 각 회사 브랜드 가이드 값(피그마에서도 변수가 아님) */

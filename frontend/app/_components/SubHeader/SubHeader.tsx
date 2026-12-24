@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
-import { ArrowLeftIcon } from "@solar-icons/react/linear";
+import { AltArrowLeftIcon } from "@solar-icons/react/linear";
 
 import { IconButton } from "@/components/IconButton/IconButton";
 import { Skeleton } from "@/components/Skeleton/Skeleton";
@@ -12,6 +12,9 @@ import { HOME_PATH } from "@/lib/auth/login-redirect";
 import { cx } from "@/lib/cx";
 
 import styles from "./subHeader.module.css";
+
+/** 피그마 "헤더 영역" 높이(px): 서브 헤더 56 + 위아래 여백 0 / 2 / 17 */
+export type SubHeaderArea = 56 | 60 | 90;
 
 type SubHeaderProps = {
   /** 화면 제목. 화면의 h1이 된다. 없으면 제목 칸을 비운다. */
@@ -30,8 +33,14 @@ type SubHeaderProps = {
    * 오른쪽 영역(피그마 오른쪽=없음/아이콘/글자).
    * 아이콘: <IconButton icon={<MenuDotsVerticalIcon />} iconSize={16} label="더보기" /> (bold 스타일, 크기는 IconButton 참고)
    * 글자: <TextButton tone="danger">삭제</TextButton>
+   * 아이콘이든 글자든 화면 오른쪽 여백 16에 맞춰 붙는다. 화면에서 따로 정렬하지 않는다.
    */
   right?: ReactNode;
+  /**
+   * 피그마 화면의 "헤더 영역"(또는 앱바·2헤더) 높이. 본문은 이 영역 바로 아래에서 시작한다.
+   * 60=기본(계정·목록·공유 레시피 등), 90=질문·재료 입력·레시피 상세·생성·실패 화면, 56=나의 소비(p3.4).
+   */
+  area?: SubHeaderArea;
   /** 제목 요소. 화면 위에 겹쳐 뜨는 드로워 안에서는 "h2"(화면의 h1은 하나만) */
   titleAs?: "h1" | "h2";
   /** 제목 id. 드로워의 aria-labelledby에 쓴다 */
@@ -52,6 +61,7 @@ export function SubHeader({
   onBack,
   backHref,
   right,
+  area = 60,
   titleAs: Title = "h1",
   titleId,
   isTitleLoading = false,
@@ -71,13 +81,16 @@ export function SubHeader({
         });
 
   return (
-    <header className={cx(styles.header, !shareTransitionName && styles.headerPlain, className)}>
+    <header
+      className={cx(styles.header, !shareTransitionName && styles.headerPlain, className)}
+      data-area={area}
+    >
       <IconButton
-        icon={<ArrowLeftIcon strokeWidth={2} />}
-        iconSize={22}
-        align="start"
+        icon={<AltArrowLeftIcon strokeWidth={1.7} />}
+        iconSize={28}
         label="뒤로 가기"
         onClick={handleBack}
+        className={styles.back}
       />
       {/* 제목이 없으면(화면 본문에 h1이 있는 경우) 빈 제목 요소를 만들지 않고 자리만 채운다 */}
       {title ? (

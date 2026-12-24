@@ -41,7 +41,7 @@ export function AddIngredientContainer({
 
   return (
     <>
-      <SubHeader title="재료 추가" backHref="/user/fridge/ingredients" />
+      <SubHeader area={90} title="재료 추가" backHref="/user/fridge/ingredients" />
       <main className={styles.main}>
         {/* 단위를 다시 받는 동안은 입력을 막는다(#607 리뷰) */}
         <fieldset

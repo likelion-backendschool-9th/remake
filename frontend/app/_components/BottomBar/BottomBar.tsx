@@ -39,7 +39,11 @@ export function BottomBar({ topNotice, bottomNotice, children, className }: Bott
   }, []);
 
   return (
-    <div ref={barRef} className={cx(styles.bar, className)}>
+    <div
+      ref={barRef}
+      className={cx(styles.bar, className)}
+      data-notice={bottomNotice ? "" : undefined}
+    >
       {topNotice && <p className={styles.topNotice}>{topNotice}</p>}
       {children}
       {bottomNotice && <p className={styles.bottomNotice}>{bottomNotice}</p>}

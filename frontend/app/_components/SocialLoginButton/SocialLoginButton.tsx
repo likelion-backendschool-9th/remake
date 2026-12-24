@@ -28,7 +28,13 @@ export function SocialLoginButton({
   const { label, width, height } = PROVIDERS[provider];
   return (
     <button type={type} className={cx(styles.button, className)} data-provider={provider} {...rest}>
-      <Image src={`/images/social/${provider}.svg`} alt="" width={width} height={height} />
+      <Image
+        src={`/images/social/${provider}.svg`}
+        alt=""
+        width={width}
+        height={height}
+        className={styles.icon}
+      />
       {label}
     </button>
   );

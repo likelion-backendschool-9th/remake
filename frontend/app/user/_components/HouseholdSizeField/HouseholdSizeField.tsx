@@ -6,6 +6,8 @@ import { TextField } from "@/components/TextField/TextField";
 
 import { getHouseholdError, HOUSEHOLD_MAX } from "../../_lib/household";
 
+import styles from "./householdSizeField.module.css";
+
 type HouseholdSizeFieldProps = {
   /** register("householdSize") 결과 */
   field: UseFormRegisterReturn<"householdSize">;
@@ -35,6 +37,7 @@ export function HouseholdSizeField({
       unit={value ? "명" : undefined}
       helperText={helperText}
       errorMessage={getHouseholdError(value)}
+      className={styles.field}
       {...field}
       onChange={(event) => {
         // 숫자가 아닌 글자는 입력하는 즉시 지운다(정책: 숫자만)

@@ -1,5 +1,5 @@
 /* 피그마 p5-식단표 달력: 폭 360(화면 폭에 맞춰 7등분), 머리줄 높이 46, 날짜 칸 51.43 정사각형,
-   글자 Remake/title(16 Medium), 일·토 머리글 text/danger */
+   글자 Remake/title(16 Medium), 머리글 text/title, 일·토 머리글 text/danger */
 .calendar {
   width: 100%;
   border-collapse: collapse;
@@ -9,7 +9,7 @@
 .weekday {
   height: 2.875rem;
   padding: 0;
-  color: var(--color-text-body);
+  color: var(--color-text-title);
   font: var(--font-title);
   text-align: center;
 }

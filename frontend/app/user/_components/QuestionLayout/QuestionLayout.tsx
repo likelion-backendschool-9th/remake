@@ -22,7 +22,7 @@ type QuestionLayoutProps = {
 export function QuestionLayout({ title, description, children, footer }: QuestionLayoutProps) {
   return (
     <>
-      <SubHeader />
+      <SubHeader area={90} />
       <main className={styles.main}>
         <h1 className={styles.title}>{title}</h1>
         {description && <p className={styles.description}>{description}</p>}

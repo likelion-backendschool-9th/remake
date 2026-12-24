@@ -104,6 +104,7 @@ export function CookContainer(props: CookContainerOptions) {
                       name={item.name}
                       imageSrc={item.imageUrl}
                       imageFrame="square"
+                      imageGap={5}
                       trailing={
                         <span className={styles.amount}>
                           {formatCookAmount({

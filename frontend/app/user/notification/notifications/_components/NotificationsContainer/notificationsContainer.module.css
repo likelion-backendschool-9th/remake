@@ -1,11 +1,11 @@
-/* 피그마 p6-알람: 내용은 헤더 아래 30에서 시작(피그마 앱바 60 → 서브 헤더 56이라 34), 옆 여백 16(폭 328),
+/* 피그마 p6-알람: 내용은 헤더 영역(60) 아래 30에서 시작, 옆 여백 16(폭 328),
    묶음 사이 40, 묶음 제목-목록 20, 항목 사이 15 */
 .main {
   display: flex;
   flex-direction: column;
   gap: 2.5rem;
   width: 100%;
-  padding: 2.125rem var(--layout-gutter) calc(var(--space-24) + env(safe-area-inset-bottom));
+  padding: var(--space-30) var(--layout-gutter) calc(var(--space-24) + env(safe-area-inset-bottom));
 }
 
 .group {

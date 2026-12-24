@@ -64,7 +64,7 @@ export function CustomRecipeContainer({
   if (loadError) {
     return (
       <>
-        <SubHeader title="커스텀 레시피" backHref="/user/recipe/saved-recipes" />
+        <SubHeader area={90} title="커스텀 레시피" backHref="/user/recipe/saved-recipes" />
         <main className={styles.main}>
           <ResultState
             variant="error"
@@ -79,7 +79,7 @@ export function CustomRecipeContainer({
 
   return (
     <>
-      <SubHeader title="커스텀 레시피" backHref="/user/recipe/saved-recipes" />
+      <SubHeader area={90} title="커스텀 레시피" backHref="/user/recipe/saved-recipes" />
       <main className={styles.main} aria-busy="true">
         <Skeleton width="100%" height="34rem" radius="0.75rem" />
       </main>
@@ -132,7 +132,7 @@ function CustomRecipeForm(props: CustomRecipeFormOptions) {
 
       {/* 생성 중·실패 화면에서도 입력값이 남도록 폼은 지우지 않고 숨긴다 */}
       <div hidden={status !== null} className={styles.form}>
-        <SubHeader title="커스텀 레시피" backHref="/user/recipe/saved-recipes" />
+        <SubHeader area={90} title="커스텀 레시피" backHref="/user/recipe/saved-recipes" />
         <main className={styles.main}>
           <div className={styles.card}>
             <SettingRow
@@ -172,12 +172,12 @@ function CustomRecipeForm(props: CustomRecipeFormOptions) {
               className={styles.row}
             />
           </div>
-          <InfoBox className={styles.info}>
+          <InfoBox variant="section" className={styles.info}>
             정보가 구체적일수록 AI가 남은 용량에 딱 맞는 계량법과 재료 상태에 가장 어울리는 맞춤형
             조리법을 만들어 드려요
           </InfoBox>
           {showSupplementNotice && (
-            <InfoBox className={styles.info}>
+            <InfoBox variant="section" className={styles.info}>
               재료 보충이 꺼져 있어 양념 제외 주재료가 2개 이상 필요해요. 재료를 더 고르거나
               설정에서 재료 보충을 켜 주세요.
             </InfoBox>

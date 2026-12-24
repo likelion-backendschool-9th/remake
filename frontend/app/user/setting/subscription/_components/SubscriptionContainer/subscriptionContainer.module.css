@@ -192,21 +192,27 @@
   flex: none;
 }
 
-/* 아래 고정 영역: 위로 그림자(0 -2 4, 10%) */
+/* 아래 고정 영역: 여백 위 15·아래 28(이 화면 프레임 값), 위로 그림자(0 -2 4, 10%) */
 .bottom {
   align-items: stretch;
   gap: 0.9375rem;
+  padding-top: 0.9375rem;
+  padding-bottom: calc(1.75rem + env(safe-area-inset-bottom));
   box-shadow: 0 -2px 4px 0 rgba(0, 0, 0, 0.1);
 }
 
-/* 결제 약관 동의 줄: 체크박스 + "결제 약관 동의"(Remake/content·text/body) + "자세히 보기"(text/assist), 간격 5 */
+/* 결제 약관 동의 줄: 체크박스 + "결제 약관 동의"(Remake/content·text/body) + "자세히 보기"(text/assist).
+   줄 높이 22, 버튼보다 4 안쪽에서 시작, 체크박스-글자 9(피그마 체크박스 22 자리 + 8), 글자-자세히 보기 5 */
 .agree {
   display: flex;
   align-items: center;
   gap: 0.3125rem;
+  min-height: 1.375rem;
+  padding-left: var(--space-4);
 }
 
 .agreeLabel {
+  margin-left: var(--space-4);
   color: var(--color-text-body);
   font: var(--font-content);
 }

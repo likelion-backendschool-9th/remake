@@ -1,11 +1,11 @@
 /* 피그마 About us(6602:7254): 흰 바탕, 본문 여백 위 8·옆 16, 묶음 간격 space/30.
-   아래는 고정 영역(BottomBar)이 알려 준 높이 + 40. 알리기 전에는 버튼 53 + 여백 12·24 */
+   아래는 고정 영역(BottomBar)이 알려 준 높이 + 40. 알리기 전에는 버튼 53 + 여백 12·18 */
 .main {
   display: flex;
   flex-direction: column;
   gap: var(--space-30);
   padding: var(--space-8) var(--layout-gutter)
-    calc(var(--bottom-bar-height, calc(5.5625rem + env(safe-area-inset-bottom))) + 2.5rem);
+    calc(var(--bottom-bar-height, calc(5.1875rem + env(safe-area-inset-bottom))) + 2.5rem);
   background: var(--color-bg-surface);
 }
 

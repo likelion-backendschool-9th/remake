@@ -1,10 +1,10 @@
-/* 피그마 p4.1.3-레시피 생성: 상세(p4.1.1)와 같은 본문, 아래 고정 영역(요리 완료 53 + 5 + 다시 받기 40) 자리만큼 여백 */
+/* 피그마 p4.1.3-레시피 생성: 상세(p4.1.1)와 같은 본문(서브 헤더 아래 1), 아래 고정 영역(요리 완료 53 + 5 + 다시 받기 40) 자리만큼 여백 */
 .main {
   display: flex;
   flex: 1;
   flex-direction: column;
   width: 100%;
-  padding: 1.0625rem 0 calc(9.25rem + env(safe-area-inset-bottom));
+  padding: 0.0625rem 0 calc(9.25rem + env(safe-area-inset-bottom));
   background: var(--color-bg-surface);
 }
 
@@ -52,7 +52,7 @@
 }
 
 /* 오류 토스트: 항상 그려 둔 aria-live 영역(RecipesContainer와 같은 모양).
-   아래 고정 영역(요리 완료 53 + 5 + 다시 받기 40 + 위아래 여백 36 = 약 134px)보다 위에 둔다 */
+   아래 고정 영역(요리 완료 53 + 5 + 다시 받기 40 + 위아래 여백 30 = 약 128px)보다 위에 둔다 */
 .toastArea {
   position: fixed;
   right: 0;

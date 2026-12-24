@@ -1,8 +1,4 @@
-/* 피그마 p3.4.1: 헤더 영역 90(서브 헤더 56 + 위아래 17), 요약은 헤더 아래 8, 옆 16 */
-.header {
-  height: 5.625rem;
-}
-
+/* 피그마 p3.4.1: 요약은 헤더 영역(90) 아래 8, 옆 16 */
 .main {
   display: flex;
   flex-direction: column;

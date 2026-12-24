@@ -75,7 +75,7 @@ export function RecipeDetailContainer({
   if (loadError) {
     return (
       <>
-        <SubHeader backHref={RECIPE_HOME_PATH} />
+        <SubHeader area={90} backHref={RECIPE_HOME_PATH} />
         <main className={styles.state}>
           <ResultState
             variant="error"
@@ -98,6 +98,7 @@ export function RecipeDetailContainer({
   return (
     <>
       <SubHeader
+        area={90}
         title={recipe?.title}
         isTitleLoading={!recipe}
         right={

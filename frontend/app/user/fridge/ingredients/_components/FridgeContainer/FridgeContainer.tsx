@@ -163,6 +163,7 @@ export function FridgeContainer({
                     name={item.name}
                     imageSrc={getIngredientImage(item.categoryCode, item.imageUrl)}
                     imageFrame="square"
+                    imageGap={10}
                     description={`${getStorage(item.storage).place} · ${formatAmount(item.amount, item.unit)}`}
                     trailing={<ExpiryLabel status={item.expiryStatus} text={item.dDay} />}
                     onClick={() => fridge.openUseSheet(item.id)}

@@ -56,7 +56,7 @@ export function MealPlanSetupContainer({
 
   return (
     <>
-      <SubHeader title="식단표 생성" backHref="/user/meal-plan/calendar" />
+      <SubHeader area={90} title="식단표 생성" backHref="/user/meal-plan/calendar" />
       {defaults ? (
         <MealPlanSetupBody defaults={defaults} live={live} {...rest} />
       ) : loadError ? (
@@ -118,7 +118,7 @@ function MealPlanSetupBody(options: MealPlanSetupBodyOptions) {
             )}
           />
         </div>
-        <InfoBox className={styles.info}>
+        <InfoBox variant="section" className={styles.info}>
           냉장고 재료 상태에 따라 식단표 일수가 줄어들 수 있어요
         </InfoBox>
       </main>

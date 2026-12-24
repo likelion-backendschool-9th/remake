@@ -67,7 +67,7 @@ export function RecipeGenerationStatus({
 
   return (
     <>
-      <SubHeader title={headerTitle} onBack={onBack} className={styles.header} />
+      <SubHeader area={90} title={headerTitle} onBack={onBack} />
       {status === "loading" ? (
         <main className={styles.main} data-status="loading">
           <ResultState

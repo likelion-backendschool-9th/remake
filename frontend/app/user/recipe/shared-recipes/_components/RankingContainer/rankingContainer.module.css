@@ -1,9 +1,9 @@
-/* 피그마 p4.1.4-이번 주 레시피 랭킹: 서브 헤더(←만) 바로 아래 주차·제목, 그 아래 15에 검색창, 아래 13에 목록 */
+/* 피그마 p4.1.4-이번 주 레시피 랭킹: 헤더 영역(60, ←만) 아래 15에 주차·제목, 그 아래 15에 검색창, 아래 20에 목록 */
 .main {
   display: flex;
   flex-direction: column;
   width: 100%;
-  padding: 0 var(--layout-gutter) calc(var(--space-30) + env(safe-area-inset-bottom));
+  padding: 0.9375rem var(--layout-gutter) calc(var(--space-30) + env(safe-area-inset-bottom));
 }
 
 .heading {
@@ -42,12 +42,12 @@
   margin-top: 0.9375rem;
 }
 
-/* 목록: 검색창 아래 13, 줄 사이 5 */
+/* 목록: 검색창 아래 20, 줄 사이 5 */
 .rows {
   display: flex;
   flex-direction: column;
   gap: 0.3125rem;
-  margin: 0.8125rem 0 0;
+  margin: 1.25rem 0 0;
   padding: 0;
   list-style: none;
 }

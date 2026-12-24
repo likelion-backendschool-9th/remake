@@ -1,5 +1,5 @@
 /* 피그마 404·타임 아웃·p3.3-요청 실패: 흰 바탕, 가운데 묶음(폭 281) = 영문 글자 + 그림 자리 280 + 두 줄 안내.
-   묶음은 헤더와 아래 고정 버튼 사이 가운데에 두고, 피그마처럼 화면 가운데보다 조금 위(아래 여백 80)에 올린다 */
+   묶음은 헤더와 아래 고정 버튼 사이 가운데에 두고, 피그마처럼 화면 가운데보다 조금 위(아래 여백 86)에 올린다 */
 .page {
   display: flex;
   flex: 1;
@@ -14,9 +14,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  /* 아래 고정 영역(BottomBar)이 알려 준 높이만큼 비운다. 알리기 전에는 버튼 53 + 여백 12·24 */
-  padding: 0 var(--layout-gutter)
-    var(--bottom-bar-height, calc(5.5625rem + env(safe-area-inset-bottom)));
+  /* 아래 고정 영역의 큰 버튼 자리(버튼 53 + 여백 12·18)만 비운다. 버튼 위 텍스트 버튼이 있어도
+     세 화면의 글자·그림 높이가 같게(피그마) 고정 영역 실제 높이는 쓰지 않는다 */
+  padding: 0 var(--layout-gutter) calc(5.1875rem + env(safe-area-inset-bottom));
 }
 
 .content {
@@ -25,7 +25,7 @@
   align-items: center;
   width: 100%;
   max-width: 17.5625rem;
-  padding-bottom: 5rem;
+  padding-bottom: 5.375rem;
 }
 
 /* 영문 글자: GmarketSans Bold 44·줄 높이 26, #E1E1E1(피그마 값, 맞는 토큰 없음).

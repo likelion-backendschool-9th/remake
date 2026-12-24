@@ -39,7 +39,13 @@ export function IngredientPickerDrawer({
   onConfirm,
 }: IngredientPickerDrawerProps) {
   return (
-    <Drawer isOpen={isOpen} onClose={onClose} title="재료 선택" contentClassName={styles.content}>
+    <Drawer
+      isOpen={isOpen}
+      onClose={onClose}
+      title="재료 선택"
+      headerArea={90}
+      contentClassName={styles.content}
+    >
       {/* 열 때마다 체크를 처음 값으로 되돌리려고 열려 있을 때만 그린다 */}
       {isOpen && (
         <PickerBody ingredients={ingredients} defaultIds={defaultIds} onConfirm={onConfirm} />
@@ -94,6 +100,7 @@ function PickerBody({
                       name={ingredient.name}
                       imageSrc={getIngredientImage(ingredient.categoryCode, ingredient.imageUrl)}
                       imageFrame="square"
+                      imageGap={6}
                       description={description}
                       trailing={
                         <ExpiryLabel status={ingredient.expiryStatus} text={ingredient.dDay} />

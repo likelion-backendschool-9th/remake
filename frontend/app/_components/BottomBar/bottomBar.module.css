@@ -1,4 +1,5 @@
-/* 피그마 6. 겹쳐 뜨는 것 > 하단 고정 영역: bg/surface, 여백 위 12·옆 16·아래 24, 간격 space/8
+/* 피그마 6. 겹쳐 뜨는 것 > 하단 고정 영역: bg/surface, 여백 위 12·옆 16, 간격 space/8.
+   아래 여백은 디자인 시스템 컴포넌트(24)가 아니라 화면 프레임 값을 따른다: 버튼으로 끝나면 18, 아래 안내로 끝나면 26.
    위 안내=Remake/assist·text/body, 아래 안내=Remake/assist·text/assist */
 .bar {
   position: fixed;
@@ -13,10 +14,14 @@
   width: 100%;
   max-width: var(--layout-max-width);
   margin: 0 auto;
-  padding: var(--space-12) var(--space-16) calc(var(--space-24) + env(safe-area-inset-bottom));
+  padding: var(--space-12) var(--space-16) calc(1.125rem + env(safe-area-inset-bottom));
   background: var(--color-bg-surface);
   /* 페이지 푸시 전환 때 하단 고정 영역은 밀리지 않게(#390) */
   view-transition-name: bottom-bar;
+}
+
+.bar[data-notice] {
+  padding-bottom: calc(1.625rem + env(safe-area-inset-bottom));
 }
 
 .topNotice {

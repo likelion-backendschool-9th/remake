@@ -10,4 +10,6 @@
   color: var(--color-text-strong);
   font: var(--font-header);
   font-family: var(--font-family-logo);
+  /* GmarketSans는 글자가 줄 위쪽에 치우쳐 있어 3 내려 그림과 세로 가운데를 맞춘다 */
+  transform: translateY(0.1875rem);
 }

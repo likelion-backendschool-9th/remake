@@ -54,7 +54,7 @@ export function ReceiptItemEditContainer({
 function ReceiptItemEditLoading() {
   return (
     <>
-      <SubHeader title="재료 수정" />
+      <SubHeader area={90} title="재료 수정" />
       <main className={styles.main} aria-busy="true">
         <div className={styles.loadingRow}>
           <Skeleton width="3.125rem" height="3.125rem" radius="var(--radius-xs)" />
@@ -90,6 +90,7 @@ function ReceiptItemEditBody({ initialSheet = null, ...options }: ReceiptItemEdi
   return (
     <>
       <SubHeader
+        area={90}
         title="재료 수정"
         right={
           <IconButton
@@ -105,8 +106,8 @@ function ReceiptItemEditBody({ initialSheet = null, ...options }: ReceiptItemEdi
           name={item.name}
           imageSrc={getIngredientImage(item.categoryCode, item.imageUrl)}
           imageFrame="square"
+          imageGap={10}
           description={describeIngredient(detail)}
-          className={styles.summary}
         />
         <div className={styles.form}>
           <IngredientForm

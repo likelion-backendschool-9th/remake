@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { ArrowLeftIcon, GalleryIcon } from "@solar-icons/react/linear";
+import { AltArrowLeftIcon, GalleryIcon } from "@solar-icons/react/linear";
 
 import { Badge } from "@/components/Badge/Badge";
 import { Button } from "@/components/Button/Button";
@@ -59,7 +59,7 @@ export function ReportDetailContainer({
   return (
     <div className={styles.page}>
       <Link href={ADMIN_PATHS.reports} className={styles.back}>
-        <ArrowLeftIcon className={styles.backIcon} aria-hidden="true" />
+        <AltArrowLeftIcon className={styles.backIcon} aria-hidden="true" />
         신고 목록
       </Link>
 
@@ -114,7 +114,7 @@ function RecipeCard({ report }: { report: ReportDetail }) {
   return (
     <section className={styles.recipe} aria-label="공유 레시피">
       <div className={styles.postHeader}>
-        <ArrowLeftIcon className={styles.postBackIcon} aria-hidden="true" />
+        <AltArrowLeftIcon className={styles.postBackIcon} strokeWidth={1.7} aria-hidden="true" />
         <h3 className={styles.postTitle}>{report.title}</h3>
       </div>
 
