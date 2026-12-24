@@ -5,7 +5,6 @@
 
 /* 서브 헤더도 회색 영역 안에 있다(피그마 앱바 60). 스크롤해도 위에 붙어 있게 같은 색 */
 .header {
-  height: 3.75rem;
   background: var(--color-bg-section);
 }
 

@@ -23,7 +23,7 @@ export function AboutTeamContainer() {
 
   return (
     <>
-      <SubHeader title="About us" onBack={goBack} />
+      <SubHeader area={90} title="About us" onBack={goBack} />
       <main className={styles.main}>
         <div className={styles.hero}>
           <Image

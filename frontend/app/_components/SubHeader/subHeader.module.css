@@ -1,5 +1,6 @@
-/* 피그마 1. 앱 틀 > 서브 헤더: 높이 56, 여백 0/6, bg/surface, 제목 Remake/header·text/strong, 오른쪽 글자 영역 여백 0/10
-   기본값은 :where로 우선순위를 0으로 둔다. 화면이 className으로 넘긴 배경·높이(예: 영수증 상세의 bg/section·60)가
+/* 피그마 1. 앱 틀 > 서브 헤더(5752:2268): 여백 왼쪽 18(화면 프레임 값)·오른쪽 16, bg/surface, 제목 Remake/header·text/strong(x=62).
+   높이는 화면마다 다른 "헤더 영역"(56·60·90, data-area)을 따르고, 서브 헤더 56은 그 가운데에 온다.
+   기본값은 :where로 우선순위를 0으로 둔다. 화면이 className으로 넘긴 배경(예: 영수증 상세의 bg/section)이
    CSS 파일 로드 순서와 상관없이 항상 이기게 한다 */
 :where(.header) {
   position: sticky;
@@ -7,16 +8,36 @@
   z-index: var(--z-sticky);
   display: flex;
   align-items: center;
-  height: 3.5rem;
-  padding: 0 var(--space-6);
+  height: 3.75rem;
+  padding: 0 var(--space-16) 0 1.125rem;
   background: var(--color-bg-surface);
   /* 페이지 푸시 전환 때 서브 헤더는 밀리지 않게(#390) */
   view-transition-name: sub-header;
 }
 
+:where(.header[data-area="56"]) {
+  height: 3.5rem;
+}
+
+:where(.header[data-area="90"]) {
+  height: 5.625rem;
+}
+
 /* 드로워 등 화면 위 레이어 — 같은 이름이 두 개면 그 이동의 전환이 건너뛰어짐 */
 .headerPlain {
   view-transition-name: none;
+}
+
+/* 뒤로: 44 터치 영역 왼쪽에 붙인 chevron. 피그마는 8×16·선 2·#000이고 세로획이 화면 x=21~29에 온다.
+   Solar 아이콘(28)은 그림이 상자 가운데(10.5~17.5)에 있어, 7 당겨 그림 가운데를 x=25에 맞춘다.
+   음수 margin을 쓰면 전역 svg의 max-width: 100%에 걸려 아이콘이 줄어드니 translate로 옮긴다 */
+.header .back {
+  justify-content: flex-start;
+  color: #000;
+}
+
+.back svg {
+  translate: -0.4375rem;
 }
 
 .title {
@@ -35,7 +56,12 @@
   align-items: center;
 }
 
-/* 오른쪽이 글자 버튼이면 피그마처럼 옆 여백 10을 둔다 */
-.right > :not(a[aria-label], button[aria-label]) {
-  margin: 0 var(--space-10);
+/* 오른쪽 아이콘 버튼: 44 터치 영역 오른쪽 끝에 아이콘을 붙인다(16 아이콘이면 화면 x=328~344) */
+.right :is(a, button)[aria-label] {
+  justify-content: flex-end;
+}
+
+/* 오른쪽 글자 버튼: 글자 끝이 아이콘과 같은 x=344(피그마 p3.2 "삭제"). 제목과는 10 띄운다 */
+.right > :is(a, button):not([aria-label]) {
+  margin-left: var(--space-10);
 }

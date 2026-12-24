@@ -37,7 +37,7 @@ export function ReceiptItemAddContainer({
 
   return (
     <>
-      <SubHeader title="재료 추가" />
+      <SubHeader area={90} title="재료 추가" />
       <main className={styles.main} aria-busy={isLoading || undefined}>
         {isLoading ? (
           <IngredientFormSkeleton />

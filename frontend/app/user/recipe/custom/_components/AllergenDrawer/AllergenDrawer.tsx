@@ -45,6 +45,7 @@ export function AllergenDrawer({
       onClose={onClose}
       title={TITLE}
       hideTitle
+      headerArea={90}
       contentClassName={styles.content}
     >
       {isOpen && (

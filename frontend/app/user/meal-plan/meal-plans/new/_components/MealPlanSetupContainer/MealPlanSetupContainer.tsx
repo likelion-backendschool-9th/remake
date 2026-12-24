@@ -56,7 +56,7 @@ export function MealPlanSetupContainer({
 
   return (
     <>
-      <SubHeader title="식단표 생성" backHref="/user/meal-plan/calendar" />
+      <SubHeader area={90} title="식단표 생성" backHref="/user/meal-plan/calendar" />
       {defaults ? (
         <MealPlanSetupBody defaults={defaults} live={live} {...rest} />
       ) : loadError ? (

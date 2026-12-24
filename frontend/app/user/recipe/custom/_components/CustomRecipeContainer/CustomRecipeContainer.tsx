@@ -64,7 +64,7 @@ export function CustomRecipeContainer({
   if (loadError) {
     return (
       <>
-        <SubHeader title="커스텀 레시피" backHref="/user/recipe/saved-recipes" />
+        <SubHeader area={90} title="커스텀 레시피" backHref="/user/recipe/saved-recipes" />
         <main className={styles.main}>
           <ResultState
             variant="error"
@@ -79,7 +79,7 @@ export function CustomRecipeContainer({
 
   return (
     <>
-      <SubHeader title="커스텀 레시피" backHref="/user/recipe/saved-recipes" />
+      <SubHeader area={90} title="커스텀 레시피" backHref="/user/recipe/saved-recipes" />
       <main className={styles.main} aria-busy="true">
         <Skeleton width="100%" height="34rem" radius="0.75rem" />
       </main>
@@ -132,7 +132,7 @@ function CustomRecipeForm(props: CustomRecipeFormOptions) {
 
       {/* 생성 중·실패 화면에서도 입력값이 남도록 폼은 지우지 않고 숨긴다 */}
       <div hidden={status !== null} className={styles.form}>
-        <SubHeader title="커스텀 레시피" backHref="/user/recipe/saved-recipes" />
+        <SubHeader area={90} title="커스텀 레시피" backHref="/user/recipe/saved-recipes" />
         <main className={styles.main}>
           <div className={styles.card}>
             <SettingRow

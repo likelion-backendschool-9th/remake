@@ -5,7 +5,6 @@
 
 /* 서브 헤더도 회색 영역 안(앱바 60) */
 .header {
-  height: 3.75rem;
   background: var(--color-bg-section);
 }
 

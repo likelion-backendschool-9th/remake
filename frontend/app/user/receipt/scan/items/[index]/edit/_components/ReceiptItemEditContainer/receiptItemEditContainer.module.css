@@ -1,4 +1,5 @@
-/* 피그마 p3.3.1(5783:4754, = p2.1): 서브 헤더 바로 아래에 재료 카드(그림 칸 50×50), 그 아래 18에 입력 카드, 옆 여백 16.
+/* 피그마 p3.3.1(= p2.1): 헤더 영역(90) 바로 아래에 재료 행(높이 66, 그림 칸 50×50), 그 아래 10에 입력 카드, 옆 여백 16.
+   기본 프레임(5783:4754)만 카드가 8 위에 있고 시트·스켈레톤 프레임 7개는 모두 이 위치다.
    아래 고정 버튼(BottomBar)에 가리지 않게 아래 여백 */
 .main {
   display: flex;
@@ -7,23 +8,17 @@
   padding: 0 var(--layout-gutter) calc(7.5rem + env(safe-area-inset-bottom));
 }
 
-/* 재료 행은 위아래 8 여백이 있어 위로 8 올려 그림이 서브 헤더 바로 아래에 오게 한다 */
-.summary {
-  margin-top: calc(-1 * var(--space-8));
-}
-
-/* 행 아래 여백 8 + 10 = 그림 아래 18 */
+/* 재료 행 아래 10 */
 .form {
   display: flex;
   flex-direction: column;
   margin-top: var(--space-10);
 }
 
-/* 불러오는 중: 재료 행 자리(위아래 8, 그림 칸 50, 그림-글 10). 실제 행처럼 위로 8 올린다 */
+/* 불러오는 중: 재료 행 자리(위아래 8, 그림 칸 50, 그림-글 10) */
 .loadingRow {
   display: flex;
   gap: var(--space-10);
   align-items: center;
-  margin-top: calc(-1 * var(--space-8));
   padding: var(--space-8) 0;
 }

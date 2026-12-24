@@ -53,7 +53,7 @@ export function FailurePage({
 
   return (
     <div className={styles.page}>
-      <SubHeader onBack={onBack} />
+      <SubHeader area={90} onBack={onBack} />
       <main className={styles.main}>
         <div className={styles.content}>
           <p className={styles.headline} aria-hidden="true">

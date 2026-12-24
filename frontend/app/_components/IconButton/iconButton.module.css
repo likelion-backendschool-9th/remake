@@ -1,5 +1,4 @@
-/* 피그마 2. 버튼 > 아이콘 버튼: 44×44, 아이콘 16·18·20·22·24(아이콘마다 다름), 색 icon/default
-   서브 헤더의 뒤로는 가운데가 아니라 왼쪽 여백 4(data-align="start") */
+/* 피그마 2. 버튼 > 아이콘 버튼: 44×44, 아이콘 16·18·20·22·24·28(아이콘마다 다름), 색 icon/default */
 .button {
   display: inline-flex;
   flex: none;
@@ -12,11 +11,6 @@
   border-radius: var(--radius-sm);
   background: none;
   color: var(--color-icon-default);
-}
-
-.button[data-align="start"] {
-  justify-content: flex-start;
-  padding-left: 0.25rem;
 }
 
 .button:disabled {
@@ -51,6 +45,11 @@
 .icon[data-size="22"] svg {
   width: 1.375rem;
   height: 1.375rem;
+}
+
+.icon[data-size="28"] svg {
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
 .icon[data-size="16"] svg {

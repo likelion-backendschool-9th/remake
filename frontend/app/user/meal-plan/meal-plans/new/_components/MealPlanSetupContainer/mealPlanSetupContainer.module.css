@@ -1,10 +1,10 @@
-/* 피그마 p5.1-식단 레시피 생성: 서브 헤더 아래 17에 설정 카드(재료 추가 화면과 같은 카드, 행 높이 68), 카드 아래 4에 안내 박스.
+/* 피그마 p5.1-식단 레시피 생성: 헤더 영역(90) 바로 아래에 설정 카드(재료 추가 화면과 같은 카드, 행 높이 68), 카드 아래 10에 안내 박스.
    아래 고정 영역(남은 횟수 + 버튼 + 안내)에 가리지 않게 아래 여백 */
 .main {
   display: flex;
   flex-direction: column;
   width: 100%;
-  padding: 1.0625rem var(--layout-gutter) calc(10rem + env(safe-area-inset-bottom));
+  padding: 0 var(--layout-gutter) calc(10rem + env(safe-area-inset-bottom));
 }
 
 /* 설정 카드: bg/surface, border/default, radius/lg, 옆 여백 14 */

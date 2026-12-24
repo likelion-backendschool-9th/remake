@@ -4,7 +4,7 @@ import { type ReactNode, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 
 import { OverlayScroll } from "@/components/OverlayScroll/OverlayScroll";
-import { SubHeader } from "@/components/SubHeader/SubHeader";
+import { SubHeader, type SubHeaderArea } from "@/components/SubHeader/SubHeader";
 import { useDialogLayer } from "@/hooks/useDialogLayer";
 import { useIsClient } from "@/hooks/useIsClient";
 
@@ -17,6 +17,8 @@ type DrawerProps = {
   children: ReactNode;
   /** 헤더에 제목을 보이지 않는다(본문에 질문 제목이 있는 드로워, 피그마 p4.1.2 알레르기 재료). 제목은 스크린 리더 이름으로만 쓴다 */
   hideTitle?: boolean;
+  /** 피그마 "헤더 영역" 높이. 기본 60(약관·사이트맵), 커스텀 레시피의 재료·알레르기 드로워는 90 */
+  headerArea?: SubHeaderArea;
   /** 본문 모양. 없으면 약관 글 모양(Remake/title·줄바꿈 그대로) */
   contentClassName?: string;
 };
@@ -31,6 +33,7 @@ export function Drawer({
   title,
   children,
   hideTitle = false,
+  headerArea,
   contentClassName,
 }: DrawerProps) {
   const layerRef = useRef<HTMLDivElement>(null);
@@ -59,6 +62,7 @@ export function Drawer({
           titleAs="h2"
           titleId={titleId}
           onBack={onClose}
+          area={headerArea}
           shareTransitionName={false}
         />
         <div className={contentClassName ?? styles.content}>{children}</div>

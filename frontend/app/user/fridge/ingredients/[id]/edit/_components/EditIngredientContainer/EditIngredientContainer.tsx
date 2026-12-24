@@ -57,7 +57,7 @@ export function EditIngredientContainer({
   if (loadError) {
     return (
       <>
-        <SubHeader title="재료 수정" backHref="/user/fridge/ingredients" />
+        <SubHeader area={90} title="재료 수정" backHref="/user/fridge/ingredients" />
         <main className={styles.state}>
           <ResultState
             variant="error"
@@ -95,7 +95,7 @@ export function EditIngredientContainer({
 function EditIngredientLoading() {
   return (
     <>
-      <SubHeader title="재료 수정" backHref="/user/fridge/ingredients" />
+      <SubHeader area={90} title="재료 수정" backHref="/user/fridge/ingredients" />
       <main className={styles.main} aria-busy="true">
         <div className={styles.loadingRow}>
           <Skeleton width="3.125rem" height="3.125rem" radius="var(--radius-xs)" />
@@ -147,6 +147,7 @@ function EditIngredientBody({
   return (
     <>
       <SubHeader
+        area={90}
         title="재료 수정"
         backHref="/user/fridge/ingredients"
         right={
@@ -164,7 +165,6 @@ function EditIngredientBody({
           imageSrc={getIngredientImage(ingredient.categoryCode, ingredient.imageUrl)}
           imageFrame="square"
           description={describeIngredient(ingredient)}
-          className={styles.summary}
         />
         {grouped && (
           <p className={styles.groupNote}>

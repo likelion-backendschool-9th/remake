@@ -57,7 +57,7 @@ export function PatternsContainer({
 
   return (
     <>
-      <SubHeader title="나의 소비" backHref="/user/receipt/receipts" />
+      <SubHeader area={56} title="나의 소비" backHref="/user/receipt/receipts" />
       {today ? (
         <PatternsBody live={live} pattern={pattern} dayItems={dayItems} today={today} />
       ) : (
