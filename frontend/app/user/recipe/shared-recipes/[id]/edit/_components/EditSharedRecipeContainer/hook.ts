@@ -22,13 +22,14 @@ import {
   type WeeklyTopData,
 } from "@/api/shared-recipes";
 import { useSharedRecipeQuery } from "@/hooks/shared-recipes";
+import { useGoBack } from "@/hooks/useGoBack";
 import { useTimedToast } from "@/hooks/useTimedToast";
 import { getErrorMessageByCode } from "@/lib/error-messages";
 import { trackErrorShown } from "@/lib/events";
 import { replaceBack } from "@/lib/nav-transition";
 
 import type { RecipeContent } from "../../../../../_lib/recipe";
-import { sharedRecipePath } from "../../../../../_lib/recipe";
+import { SHARED_RECIPES_PATH, sharedRecipePath } from "../../../../../_lib/recipe";
 import { PhotoProcessingError, processSharedPhoto } from "../../../../_lib/process-photo";
 import { getSharedErrorMessage } from "../../../../_lib/shared-feedback";
 import { type SharedRecipeDetail, toSharedRecipeDetail } from "../../../_lib/shared-recipe-detail";
@@ -144,6 +145,7 @@ export function useEditSharedRecipeContainer({
   onSubmit: previewSubmit,
 }: EditSharedRecipeContainerOptions) {
   const router = useRouter();
+  const goBack = useGoBack(SHARED_RECIPES_PATH);
   const query = useSharedRecipeQuery(sharedRecipeId, { enabled: live });
   const mutation = useUpdateSharedRecipeMutation();
   const requestLock = useRef(false);
@@ -151,7 +153,7 @@ export function useEditSharedRecipeContainer({
   const forbidden = live && query.data !== undefined && query.data.canEdit !== true;
   const handleBack = () => {
     if (live && sharedRecipeId !== null) replaceBack(router, sharedRecipePath(sharedRecipeId));
-    else router.back();
+    else goBack();
   };
   const handleSubmit = async (value: EditValue) => {
     if (!live) {

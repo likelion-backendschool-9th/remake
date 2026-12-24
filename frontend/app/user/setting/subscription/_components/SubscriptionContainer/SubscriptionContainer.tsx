@@ -43,7 +43,7 @@ export function SubscriptionContainer(options: SubscriptionContainerOptions) {
   if (sub.loadError) {
     return (
       <>
-        <SubHeader title="구독 관리" />
+        <SubHeader title="구독 관리" backHref="/user/setting/profile" />
         <main className={styles.state}>
           <ResultState
             variant="error"

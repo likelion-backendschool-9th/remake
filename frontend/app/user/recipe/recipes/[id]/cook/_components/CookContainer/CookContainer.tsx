@@ -14,7 +14,7 @@ import { SubHeader } from "@/components/SubHeader/SubHeader";
 import { TextButton } from "@/components/TextButton/TextButton";
 import { Toast } from "@/components/Toast/Toast";
 
-import { RECIPE_HOME_PATH } from "../../../../../_lib/recipe";
+import { RECIPE_HOME_PATH, recipePath } from "../../../../../_lib/recipe";
 import { formatCookAmount } from "../../_lib/cook";
 import { CookAmountSheet } from "../CookAmountSheet/CookAmountSheet";
 import { type CookContainerOptions, useCookContainer } from "./hook";
@@ -73,7 +73,7 @@ export function CookContainer(props: CookContainerOptions) {
 
   return (
     <>
-      <SubHeader />
+      <SubHeader backHref={props.recipeId ? recipePath(props.recipeId) : RECIPE_HOME_PATH} />
       <main className={styles.main}>
         <div className={styles.heading}>
           {preview ? (

@@ -59,7 +59,7 @@ function finishMoves(count: number) {
 }
 
 /** 뒤로 가기를 눌러 주소는 바뀌었지만 아직 이전 화면이 보이는지 */
-function isLeavingPage(): boolean {
+export function isLeavingPage(): boolean {
   return shown !== null && shown.pathname !== window.location.pathname;
 }
 

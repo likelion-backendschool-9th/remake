@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useRouter } from "next/navigation";
 
 import { AltArrowLeftIcon } from "@solar-icons/react/linear";
 
@@ -20,13 +19,13 @@ type SubHeaderProps = {
   /** 화면 제목. 화면의 h1이 된다. 없으면 제목 칸을 비운다. */
   title?: string;
   /**
-   * 뒤로 가기 동작. 기본은 router.back().
-   * onBack과 backHref가 같이 있으면 onBack이 이긴다(완료 후 특수 처리 등).
+   * 뒤로 가기 동작을 직접 정할 때 넘긴다(드로워 닫기, 완료 후 특수 처리 등). 기본은 이전 화면으로 가기(`useGoBack`).
+   * onBack과 backHref가 같이 있으면 onBack이 이긴다.
    */
   onBack?: () => void;
   /**
-   * 돌아갈 부모 주소(fallback). ←는 history.back()이고, 이 탭에 이전 기록이 없을 때만
-   * 이 주소로 replaceBack한다(`useGoBack`, #390). Link/`push`가 아니라서 들어온 경로·기록을 지킨다.
+   * 앱 안에 이전 화면이 없을 때(주소로 바로 들어옴) ←가 갈 상위 화면. 기본은 냉장고라, 상위가 냉장고가 아니면 꼭 넘긴다.
+   * 이전 화면이 있으면 쓰지 않는다. Link/`push`가 아니라서 들어온 경로·기록을 지킨다(#390).
    */
   backHref?: string;
   /**
@@ -62,17 +61,7 @@ export function SubHeader({
   isTitleLoading = false,
   className,
 }: SubHeaderProps) {
-  const router = useRouter();
-  // hooks는 조건부 호출 불가 — backHref가 없어도 같은 경로로 두되, 쓸 때만 호출한다
-  const goBackWithFallback = useGoBack(backHref ?? HOME_PATH);
-
-  const handleBack =
-    onBack ??
-    (backHref != null
-      ? goBackWithFallback
-      : () => {
-          router.back();
-        });
+  const goBack = useGoBack(backHref ?? HOME_PATH);
 
   return (
     <header className={cx(styles.header, className)} data-area={area}>
@@ -80,7 +69,7 @@ export function SubHeader({
         icon={<AltArrowLeftIcon strokeWidth={1.7} />}
         iconSize={28}
         label="뒤로 가기"
-        onClick={handleBack}
+        onClick={onBack ?? goBack}
         className={styles.back}
       />
       {/* 제목이 없으면(화면 본문에 h1이 있는 경우) 빈 제목 요소를 만들지 않고 자리만 채운다 */}

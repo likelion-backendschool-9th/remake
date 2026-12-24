@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/Button/Button";
+import { ONBOARDING_PATH } from "@/lib/auth/login-redirect";
 
 import { AllergenSelector } from "../../../../_components/AllergenSelector/AllergenSelector";
 import { QuestionLayout } from "../../../../_components/QuestionLayout/QuestionLayout";
@@ -21,6 +22,7 @@ export function AllergiesContainer(options: AllergiesContainerOptions) {
   return (
     <QuestionLayout
       title="레시피에서 제외할 재료를 선택해 주세요!"
+      backHref={ONBOARDING_PATH}
       footer={
         <Button onClick={complete} isLoading={isCompleting}>
           완료

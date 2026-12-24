@@ -4,6 +4,7 @@ import { Button } from "@/components/Button/Button";
 import { TextButton } from "@/components/TextButton/TextButton";
 import { Toast } from "@/components/Toast/Toast";
 import { getErrorMessageByCode } from "@/lib/error-messages";
+import { SETTINGS_HREF } from "@/lib/navigation";
 
 import { QuestionLayout } from "../../../../_components/QuestionLayout/QuestionLayout";
 import { DeletionCodeInput } from "../DeletionCodeInput/DeletionCodeInput";
@@ -37,6 +38,7 @@ export function AccountDeletionContainer({
       <QuestionLayout
         title="계정 삭제를 위해 인증번호를 전송했어요"
         description="인증번호 6자리를 이메일로 전송했어요"
+        backHref={SETTINGS_HREF}
         footer={
           <Button
             tone="danger"
