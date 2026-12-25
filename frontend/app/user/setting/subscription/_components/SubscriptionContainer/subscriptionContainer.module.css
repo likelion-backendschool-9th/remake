@@ -34,6 +34,12 @@
   box-shadow: 0 1.6px 1.6px 0 rgba(0, 0, 0, 0.1);
 }
 
+/* "프리미엄 혜택" 제목 옆 별은 원·그림자 없이 별만(피그마 6618:8638) */
+.sectionTitle .sparkle {
+  background: none;
+  box-shadow: none;
+}
+
 /* 이용권 카드: bg/surface, border/default 1, radius/lg, 그림자 0 2 8 6% */
 .card {
   overflow: hidden;
