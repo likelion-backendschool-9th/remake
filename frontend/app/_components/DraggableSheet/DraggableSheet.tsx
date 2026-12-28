@@ -2,7 +2,6 @@
 
 import { type PointerEvent, type ReactNode, useRef, useState } from "react";
 
-import { OverlayScroll } from "@/components/OverlayScroll/OverlayScroll";
 import { cx } from "@/lib/cx";
 
 import styles from "./draggableSheet.module.css";
@@ -25,6 +24,7 @@ const TAP_THRESHOLD = 6;
 /**
  * 피그마 디자인 시스템 > 6. 겹쳐 뜨는 것 > 드래그 시트. 화면 아래에 붙어 있고 끌어 올리는 시트
  * (냉장고 재료 목록, 식단표 하루 식단). 손잡이를 끌거나 누르면 접힘·펼침이 바뀐다. 모달이 아니다.
+ * 내용은 접혔을 때도 펼쳤을 때도 스크롤되고, 스크롤바는 보이지 않는다(BottomSheet와 같음).
  */
 export function DraggableSheet({
   collapsedHeight,
@@ -121,10 +121,9 @@ export function DraggableSheet({
           <span className={styles.grip} aria-hidden="true" />
         </button>
         {/* 접혔을 때는 시트 아래쪽(펼친 높이 - 접힌 높이)이 화면 밖이라 그만큼 여백을 더해 끝까지 스크롤되게 한다 */}
-        <OverlayScroll
+        <div
           className={styles.content}
-          contentClassName={styles.scrollBody}
-          contentStyle={
+          style={
             isExpanded
               ? undefined
               : {
@@ -133,7 +132,7 @@ export function DraggableSheet({
           }
         >
           {children}
-        </OverlayScroll>
+        </div>
       </section>
     </>
   );

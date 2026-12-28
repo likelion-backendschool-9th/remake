@@ -50,14 +50,19 @@
   background: var(--color-border-control);
 }
 
+/* 스크롤은 되고 스크롤바는 숨긴다. 끝까지 가도 뒤 화면으로 스크롤이 넘어가지 않는다 */
 .content {
   flex: 1;
   min-height: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-y;
 }
 
-.scrollBody {
-  padding-bottom: env(safe-area-inset-bottom);
-  touch-action: pan-y;
+.content::-webkit-scrollbar {
+  display: none;
 }
 
 /* 접힌 높이를 px로 재는 보이지 않는 막대 */
