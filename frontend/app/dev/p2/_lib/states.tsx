@@ -97,6 +97,44 @@ export const P2_STATES: PreviewState[] = [
     ),
   },
   {
+    slug: "fridge-discard-select",
+    label: "p2-냉장고-빼기 선택(−를 누른 직후, 아직 고르지 않음)",
+    route: "/user/fridge/ingredients",
+    render: () => (
+      <FridgeContainer ingredients={SAMPLE_INGREDIENTS} notice={SAMPLE_NOTICE} initialSelecting />
+    ),
+  },
+  {
+    slug: "fridge-discard-selected",
+    label: "p2-냉장고-빼기 선택(모두 고름, 재료 버리기)",
+    route: "/user/fridge/ingredients",
+    render: () => (
+      <>
+        <FridgeContainer
+          ingredients={SAMPLE_INGREDIENTS}
+          notice={SAMPLE_NOTICE}
+          initialSelecting
+          initialSelectedIds={SAMPLE_INGREDIENTS.map((item) => item.id)}
+        />
+        <QuickActionFab preview />
+      </>
+    ),
+  },
+  {
+    slug: "fridge-discard-fail",
+    label: "p2-냉장고-빼기 선택 실패(재료 버리기를 누르면 실패 토스트)",
+    route: "/user/fridge/ingredients",
+    render: () => (
+      <FridgeContainer
+        ingredients={SAMPLE_INGREDIENTS}
+        notice={SAMPLE_NOTICE}
+        initialSelecting
+        initialSelectedIds={[1, 2]}
+        simulateUseFailure
+      />
+    ),
+  },
+  {
     slug: "fridge-cook-feedback",
     label: "p2-냉장고-레시피 추천 여부 (요리 차감 뒤, 보내기 꺼짐)",
     route: "/user/fridge/ingredients?cookFeedbackRecipeId=1",

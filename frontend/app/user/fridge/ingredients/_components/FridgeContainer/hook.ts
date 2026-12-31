@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { isApiError } from "@/api/client";
 import { expenseKeys } from "@/api/expenses";
@@ -26,14 +26,19 @@ import { formatDDay } from "@/lib/format";
 import { type CategoryCode, getCategory, getStorage, type StorageCode } from "@/lib/ingredients";
 import { pushForward } from "@/lib/nav-transition";
 
+import { useHideQuickActionFab } from "../../../../_components/QuickActionFab/hook";
 import { type FridgeIngredient, STATUS_ORDER } from "../../_lib/fridge";
 import type { UseKind } from "../UseIngredientSheet/UseIngredientSheet";
-import { consumeIngredient, fetchIngredientSummary } from "./api";
+import { consumeIngredient, discardIngredients, fetchIngredientSummary } from "./api";
 
 /** 커스텀 레시피(p4.1.2). 담은 재료 스낵바의 "레시피 만들기"가 이리로 간다(blueprint §4) */
 const CUSTOM_RECIPE_HREF = "/user/recipe/custom";
 
 const USE_FAILED_MESSAGE = "재료 처리에 실패했어요. 다시 시도해 주세요";
+/** 고른 재료 중 이미 없는 것이 있어 아무것도 버리지 않았을 때. 목록을 다시 받으면 없는 재료만 빠지고 나머지는 고른 채로 남는다 */
+const DISCARD_STALE_MESSAGE = "이미 없는 재료가 있어요. 목록을 확인하고 다시 눌러 주세요";
+/** "폐기 재료 선택"을 눌렀는데 지금 목록에 소비기한이 지난 재료가 없을 때 */
+const NO_EXPIRED_MESSAGE = "소비기한이 지난 재료가 없어요";
 
 /** 위치·종류 거르기는 한 번에 하나만(domain-rules 2) */
 export type PlaceFilter =
@@ -56,6 +61,7 @@ function toFridgeIngredient(item: FridgeIngredientItem): FridgeIngredient {
     unit: item.unit,
     expiryStatus: item.status,
     dDay: formatDDay(item.dDay),
+    isExpired: item.dDay < 0,
     ingredientIds: item.ingredientIds,
   };
 }
@@ -82,6 +88,17 @@ function useIngredientSummaryQuery(enabled: boolean) {
 }
 
 /**
+ * 사용·폐기 뒤 다시 받을 것. 상세도 다시 받게 한다: 수정 화면이 예전 수량을 보이면 사용 기록이 생겨 수량을 고칠 수 없는데도 고치려 하게 된다.
+ * 폐기하면 나의 소비의 버린 식비(API 25)와 버린 식재료(API 72)가 바뀌므로 소비도 다시 받게 한다(사용은 구분하지 않고 같이)
+ */
+function refreshAfterConsume(queryClient: QueryClient) {
+  return Promise.all([
+    invalidateIngredients(queryClient),
+    queryClient.invalidateQueries({ queryKey: expenseKeys.all }),
+  ]);
+}
+
+/**
  * 재료 사용·폐기(API 18). 성공하면 목록·요약·상세와 나의 소비를 다시 받는다.
  * 양이 모자라거나(INSUFFICIENT_QUANTITY) 이미 없는(INGREDIENT_NOT_FOUND) 경우도 화면 값이 낡은 것이라 똑같이 다시 받는다.
  */
@@ -89,18 +106,26 @@ function useConsumeIngredientMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: consumeIngredient,
-    // 상세도 다시 받게 한다: 수정 화면이 예전 수량을 보이면 사용 기록이 생겨 수량을 고칠 수 없는데도 고치려 하게 된다.
-    // 폐기하면 나의 소비의 버린 식비(API 25)와 버린 식재료(API 72)가 바뀌므로 소비도 다시 받게 한다(사용은 구분하지 않고 같이)
-    onSuccess: () =>
-      Promise.all([
-        invalidateIngredients(queryClient),
-        queryClient.invalidateQueries({ queryKey: expenseKeys.all }),
-      ]),
+    onSuccess: () => refreshAfterConsume(queryClient),
     onError: (error) => {
       if (
         isApiError(error) &&
         (error.code === "INSUFFICIENT_QUANTITY" || error.code === "INGREDIENT_NOT_FOUND")
       ) {
+        void invalidateIngredients(queryClient);
+      }
+    },
+  });
+}
+
+/** 고른 재료 한꺼번에 버리기(API 74). 이미 없는 재료가 섞여 있으면(INGREDIENT_NOT_FOUND) 화면 값이 낡은 것이라 다시 받는다 */
+function useDiscardIngredientsMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: discardIngredients,
+    onSuccess: () => refreshAfterConsume(queryClient),
+    onError: (error) => {
+      if (isApiError(error) && error.code === "INGREDIENT_NOT_FOUND") {
         void invalidateIngredients(queryClient);
       }
     },
@@ -116,8 +141,12 @@ export type FridgeContainerOptions = {
   initialSheet?: FridgeSheet | null;
   /** 처음부터 사용 시트를 열 재료 id. 미리보기용(p2-냉장고-재료 사용 여부) */
   initialUseId?: number;
-  /** 사용·폐기 확인을 실패로 처리한다. 미리보기용(API를 붙이기 전 실패 토스트 확인) */
+  /** 사용·폐기 확인과 고른 재료 버리기를 실패로 처리한다. 미리보기용(API를 붙이기 전 실패 토스트 확인) */
   simulateUseFailure?: boolean;
+  /** 처음부터 버릴 재료를 고르는 상태로 둔다. 미리보기용(p2-냉장고-빼기 선택) */
+  initialSelecting?: boolean;
+  /** 버릴 재료를 고르는 상태에서 처음부터 골라 둘 재료 id. 미리보기용 */
+  initialSelectedIds?: number[];
   /**
    * 처음부터 띄울 토스트. 미리보기용 시각 확인만(실제 배포 경로는 MealPlanWatchHost·FlashToastHost).
    * 운영 화면에서는 넘기지 않는다.
@@ -128,7 +157,7 @@ export type FridgeContainerOptions = {
 };
 
 /**
- * 냉장고 화면의 상태와 동작. 목록·요약 조회, 상태·위치·종류 거르기, 사용·폐기(API 18), 커스텀 재료 담기,
+ * 냉장고 화면의 상태와 동작. 목록·요약 조회, 상태·위치·종류 거르기, 사용·폐기(API 18), 여러 재료 골라 버리기, 커스텀 재료 담기,
  * 요리 뒤 레시피 추천 시트, 화면 진입·거르기 이벤트(E19·E20)를 맡는다.
  * live가 아니면(미리보기) 넘겨받은 목록과 로컬 상태만 쓴다.
  */
@@ -138,6 +167,8 @@ export function useFridgeContainer({
   initialSheet = null,
   initialUseId,
   simulateUseFailure = false,
+  initialSelecting = false,
+  initialSelectedIds = [],
   initialToast,
   initialFeedbackRecipeId,
 }: FridgeContainerOptions) {
@@ -153,6 +184,13 @@ export function useFridgeContainer({
   const [placeFilter, setPlaceFilter] = useState<PlaceFilter | null>(null);
   const [sheet, setSheet] = useState<FridgeSheet | null>(initialSheet);
   const [usingId, setUsingId] = useState<number | null>(initialUseId ?? null);
+  // 버릴 재료를 고르는 상태("−")와 고른 재료 id
+  const [isSelecting, setIsSelecting] = useState(initialSelecting);
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<number>>(
+    () => new Set(initialSelectedIds),
+  );
+  // 고르는 동안에는 빠른 사용 버튼이 재료 줄과 "재료 버리기" 위를 덮지 않게 숨긴다
+  useHideQuickActionFab(isSelecting);
   // 요리를 마치고 온 레시피. 있으면 추천 시트가 열린다
   const [feedbackRecipeId, setFeedbackRecipeId] = useState<number | null>(
     initialFeedbackRecipeId ?? null,
@@ -224,6 +262,8 @@ export function useFridgeContainer({
   // E20: 거르기를 걸 때마다 한 번(푸는 것은 보내지 않음)
   const selectStatus = (status: ExpiryStatus | null) => {
     setStatusFilter(status);
+    // 거르기를 바꾸면 고른 재료가 목록에서 안 보일 수 있다. 보이지 않는 재료를 버리지 않게 고른 것을 푼다
+    setSelectedIds(new Set());
     if (live && status)
       track("fridge_filter_applied", { filter_type: "status", filter_value: status });
   };
@@ -287,6 +327,84 @@ export function useFridgeContainer({
       }),
     );
     toast.show({ variant: "success", message: getUseSuccessMessage(target.name, kind) });
+  };
+
+  const discardMutation = useDiscardIngredientsMutation();
+  const isDiscarding = discardMutation.isPending;
+  // 그사이 다시 받은 목록에서 없어진 재료는 고른 것에서도 빠진다
+  const selectedItems = isSelecting ? visible.filter((item) => selectedIds.has(item.id)) : [];
+  const canSelect = !isLoading && !isListStale && !loadError && visible.length > 0;
+
+  const toggleSelecting = () => {
+    setIsSelecting((prev) => !prev);
+    setSelectedIds(new Set());
+  };
+  const toggleSelected = (id: number) =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  /** items만 고른 상태로 바꾼다. 이미 딱 그만큼 골라 뒀으면 모두 푼다 */
+  const toggleOnly = (items: readonly FridgeIngredient[]) => {
+    const isSame =
+      items.length === selectedItems.length && items.every((item) => selectedIds.has(item.id));
+    setSelectedIds(new Set(isSame ? [] : items.map((item) => item.id)));
+  };
+  const toggleAll = () => toggleOnly(visible);
+  const toggleExpired = () => {
+    const expired = visible.filter((item) => item.isExpired);
+    if (expired.length === 0) {
+      toast.show({ variant: "error", message: NO_EXPIRED_MESSAGE });
+      return;
+    }
+    toggleOnly(expired);
+  };
+
+  const finishDiscard = (discarded: readonly FridgeIngredient[]) => {
+    setIsSelecting(false);
+    setSelectedIds(new Set());
+    toast.show({
+      variant: "success",
+      message:
+        discarded.length === 1
+          ? getUseSuccessMessage(discarded[0].name, "DISCARDED")
+          : `재료 ${discarded.length}개를 버렸어요`,
+    });
+  };
+
+  const discardSelected = () => {
+    const targets = selectedItems;
+    if (targets.length === 0 || isDiscarding) return;
+    basketSnackbar.dismiss();
+    if (live) {
+      // E26(ingredient_discarded)은 재료마다 서버가 보낸다
+      discardMutation.mutate(
+        targets.map((item) => item.id),
+        {
+          onSuccess: () => finishDiscard(targets),
+          // 실패하면 하나도 버려지지 않는다. 고른 것을 그대로 두어 바로 다시 누를 수 있게 한다
+          onError: (error) => {
+            trackErrorShown(error);
+            toast.show({
+              variant: "error",
+              message:
+                isApiError(error) && error.code === "INGREDIENT_NOT_FOUND"
+                  ? DISCARD_STALE_MESSAGE
+                  : USE_FAILED_MESSAGE,
+            });
+          },
+        },
+      );
+      return;
+    }
+    if (simulateUseFailure) {
+      toast.show({ variant: "error", message: USE_FAILED_MESSAGE });
+      return;
+    }
+    setIngredients((prev) => prev.filter((item) => !selectedIds.has(item.id)));
+    finishDiscard(targets);
   };
 
   const handleAddToCustom = () => {
@@ -358,6 +476,19 @@ export function useFridgeContainer({
     openUseSheet: setUsingId,
     closeUseSheet: () => setUsingId(null),
     handleUse,
+    isSelecting,
+    toggleSelecting,
+    /** 목록이 비었으면 고를 것이 없어 "−"를 끈다. 고르는 중에는 빠져나올 수 있게 켜 둔다 */
+    isSelectToggleDisabled: isDiscarding || (!isSelecting && !isLoading && visible.length === 0),
+    isSelectDisabled: isDiscarding || !canSelect,
+    isSelected: (id: number) => selectedIds.has(id),
+    toggleSelected,
+    toggleAll,
+    toggleExpired,
+    isDiscarding,
+    /** 하나라도 골랐으면 "재료 버리기" 영역을 띄운다. 버리는 동안에는 목록이 먼저 바뀌어도 남겨 둔다 */
+    isDiscardBarShown: isSelecting && (selectedItems.length > 0 || isDiscarding),
+    discardSelected,
     handleAddToCustom,
     feedbackRecipeId,
     /** 주소에서 읽은 추천 시트 레시피 id. 상태 setter라 렌더마다 같은 함수다(CookFeedbackFromUrl의 effect 의존성) */

@@ -417,6 +417,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/user/ingredients/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 고른 재료 한꺼번에 버리기
+         * @description ids의 재료마다 남은 양을 모두 버리고(DISCARDED) 재료를 지웁니다. 기록·버린 금액은 하나씩 버릴 때와 같습니다. 묶인 재료(#614)는 ids에 원본 id 하나만 있어도 묶음 전체를 버립니다. 하나라도 없으면 404이고 아무것도 버리지 않습니다.
+         */
+        post: operations["discard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/user/events": {
         parameters: {
             query?: never;
@@ -1707,6 +1727,9 @@ export interface components {
             deleted: boolean;
             /** Format: int64 */
             costAmount?: number | null;
+        };
+        IngredientDiscardRequest: {
+            ids: number[];
         };
         EventIngestRequest: {
             events: components["schemas"]["EventItem"][];
@@ -3717,6 +3740,44 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["IngredientConsumeResponse"];
                 };
+            };
+            /** @description 오류 응답 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    discard: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 클라이언트 플랫폼 */
+                "X-Client-Platform"?: "TWA" | "PWA" | "WEB";
+                /** @description 앱 버전 */
+                "X-App-Version"?: string;
+                /** @description 현재 화면 코드 */
+                "X-Screen"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IngredientDiscardRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description 오류 응답 */
             default: {

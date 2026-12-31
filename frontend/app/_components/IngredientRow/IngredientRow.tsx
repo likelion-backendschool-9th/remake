@@ -20,6 +20,8 @@ type IngredientRowProps = {
   description?: ReactNode;
   /** 오른쪽 값. 피그마 오른쪽=소비기한(<ExpiryLabel />)·가격·수량·작은 버튼 */
   trailing?: ReactNode;
+  /** 피그마 체크박스 보이기. <Checkbox />를 넘기면 그림 왼쪽에 두고, 행(그림·글·오른쪽 값) 어디를 눌러도 체크된다(onClick은 쓰지 않음) */
+  checkbox?: ReactNode;
   /** 있으면 행 전체(그림·글·오른쪽 값)가 버튼이 된다. 냉장고: 재료 사용 시트 열기 */
   onClick?: () => void;
   /** 있으면 맨 오른쪽에 > 링크. 냉장고: 재료 수정으로 이동 */
@@ -38,6 +40,7 @@ export function IngredientRow({
   imageGap = 13,
   description,
   trailing,
+  checkbox,
   onClick,
   editHref,
   className,
@@ -70,7 +73,12 @@ export function IngredientRow({
 
   return (
     <div className={cx(styles.row, className)}>
-      {onClick ? (
+      {checkbox ? (
+        <label className={styles.main} data-gap={imageGap}>
+          {checkbox}
+          {content}
+        </label>
+      ) : onClick ? (
         <button type="button" className={styles.main} data-gap={imageGap} onClick={onClick}>
           {content}
         </button>

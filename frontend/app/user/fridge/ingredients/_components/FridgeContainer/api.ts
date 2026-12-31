@@ -27,3 +27,11 @@ export async function consumeIngredient({
     }),
   );
 }
+
+/**
+ * 고른 재료 한꺼번에 버리기(API 74). 재료마다 남은 양을 모두 버리고, 묶인 줄(#614)은 id 하나로 묶음 전체를 버린다.
+ * 하나라도 없으면 INGREDIENT_NOT_FOUND이고 아무것도 버려지지 않는다
+ */
+export async function discardIngredients(ids: number[]): Promise<void> {
+  unwrap(await api.POST("/api/v1/user/ingredients/discard", { body: { ids } }));
+}

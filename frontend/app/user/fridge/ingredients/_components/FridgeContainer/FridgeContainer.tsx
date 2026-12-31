@@ -2,8 +2,11 @@
 
 import { Suspense } from "react";
 
-import { AddIcon } from "@solar-icons/react/linear";
+import { AddIcon, MinusIcon } from "@solar-icons/react/linear";
 
+import { BottomBar } from "@/components/BottomBar/BottomBar";
+import { Button } from "@/components/Button/Button";
+import { Checkbox } from "@/components/Checkbox/Checkbox";
 import { Chip } from "@/components/Chip/Chip";
 import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { ExpiryLabel } from "@/components/ExpiryLabel/ExpiryLabel";
@@ -62,10 +65,13 @@ type FridgeContainerProps = FridgeContainerOptions & {
  * p2 냉장고(메인). 메인 헤더, 재료 개수·요약 카드, 상태·위치·종류로 거른 재료 목록.
  * 행을 누르면 사용·폐기 시트, 오른쪽 >는 재료 수정, +는 재료 추가(domain-rules 2).
  * 요약 카드·위치·종류 칩은 다시 누르면 거르기가 풀린다(토글).
+ * −를 누르면 여러 재료를 골라 버리는 상태가 된다(피그마 6817:7241): 행마다 체크박스가 생겨 행을 누르면 체크되고, 거르기 칩 자리에
+ * "전체 선택"·"폐기 재료 선택"(소비기한이 지난 재료만)이 온다. 하나라도 고르면 아래에 "재료 버리기"가 뜬다(6817:7375).
+ * 버리면 고른 재료를 남은 양만큼 모두 폐기한다. −를 다시 누르면 버리지 않고 돌아온다.
  * 사용·폐기를 확인하면 시트를 닫고 결과 토스트("목살을(를) 사용했어요" / 실패 문구)를 띄운다.
  * 시트의 "재료 담기"는 재료를 커스텀 레시피 재료 바구니에 담고(lib/custom-recipe-basket) 시트를 닫은 뒤,
  * "커스텀 재료 N개를 담았어요" + "레시피 만들기"(커스텀 레시피로 이동) 스낵바를 5초 띄운다. 커스텀 화면은 담은 재료를 미리 고른다.
- * 상태: 기본 / 불러오는 중 / 재료 사용 시트 / 사용·폐기 성공·실패 토스트 / 재료 위치 시트 / 재료 종류 시트 / 빈 냉장고 / 거른 결과 없음 / 불러오기 실패.
+ * 상태: 기본 / 불러오는 중 / 재료 사용 시트 / 사용·폐기 성공·실패 토스트 / 재료 위치 시트 / 재료 종류 시트 / 버릴 재료 고르기 / 빈 냉장고 / 거른 결과 없음 / 불러오기 실패.
  * live면 서버 값을 쓴다. 단계·위치·종류 거르기는 목록 API 쿼리로 보내고(서버가 가까운 소비기한 순으로 줌), 요약 숫자는 거르기와 상관없는 전체 기준이다.
  * 행을 누르면 사용·폐기 시트가 열리고, 확인하면 API 18로 남은 양을 줄인다(0이 되면 서버가 지움).
  * 요리 차감(API 32) 뒤 ?cookFeedbackRecipeId=로 오면 "이 레시피 어땠나요?" 시트를 열고(#325), 보내기를 누르면 E50을 보낸다.
@@ -110,29 +116,62 @@ export function FridgeContainer({
                 의 {STATUS_LABEL[fridge.titleStatus]} 재료
               </h2>
             )}
-            <IconButton
-              href="/user/fridge/ingredients/new"
-              icon={<AddIcon strokeWidth={1.8} />}
-              iconSize={20}
-              label="재료 추가"
-              className={styles.add}
-            />
+            <div className={styles.titleActions}>
+              <IconButton
+                icon={<MinusIcon />}
+                label="재료 골라서 버리기"
+                aria-pressed={fridge.isSelecting}
+                disabled={fridge.isSelectToggleDisabled}
+                onClick={fridge.toggleSelecting}
+              />
+              <IconButton
+                href="/user/fridge/ingredients/new"
+                icon={<AddIcon strokeWidth={1.8} />}
+                iconSize={20}
+                label="재료 추가"
+              />
+            </div>
           </div>
 
           <div className={styles.filters}>
-            {/* 고른 칩을 눌러도 시트를 연다. 거르기를 풀려면 시트 맨 위 "전체"를 고른다 */}
-            <Chip
-              isSelected={placeFilter?.kind === "storage"}
-              onClick={() => fridge.openSheet("location")}
-            >
-              {fridge.storageLabel}
-            </Chip>
-            <Chip
-              isSelected={placeFilter?.kind === "category"}
-              onClick={() => fridge.openSheet("category")}
-            >
-              {fridge.categoryLabel}
-            </Chip>
+            {fridge.isSelecting ? (
+              <>
+                {/* 거르기가 아니라 고르는 동작이라 눌린 모양(파랑)이 없다(피그마 6817:7268은 모두 골라도 흰 칩).
+                    같은 칩을 다시 누르면 고른 것을 푼다 */}
+                <Chip
+                  isSelected={false}
+                  aria-pressed={undefined}
+                  disabled={fridge.isSelectDisabled}
+                  onClick={fridge.toggleAll}
+                >
+                  전체 선택
+                </Chip>
+                <Chip
+                  isSelected={false}
+                  aria-pressed={undefined}
+                  disabled={fridge.isSelectDisabled}
+                  onClick={fridge.toggleExpired}
+                >
+                  폐기 재료 선택
+                </Chip>
+              </>
+            ) : (
+              <>
+                {/* 고른 칩을 눌러도 시트를 연다. 거르기를 풀려면 시트 맨 위 "전체"를 고른다 */}
+                <Chip
+                  isSelected={placeFilter?.kind === "storage"}
+                  onClick={() => fridge.openSheet("location")}
+                >
+                  {fridge.storageLabel}
+                </Chip>
+                <Chip
+                  isSelected={placeFilter?.kind === "category"}
+                  onClick={() => fridge.openSheet("category")}
+                >
+                  {fridge.categoryLabel}
+                </Chip>
+              </>
+            )}
           </div>
 
           {fridge.loadErrorMessage !== null ? (
@@ -166,6 +205,15 @@ export function FridgeContainer({
                     imageGap={10}
                     description={`${getStorage(item.storage).place} · ${formatAmount(item.amount, item.unit)}`}
                     trailing={<ExpiryLabel status={item.expiryStatus} text={item.dDay} />}
+                    checkbox={
+                      fridge.isSelecting && (
+                        <Checkbox
+                          checked={fridge.isSelected(item.id)}
+                          onChange={() => fridge.toggleSelected(item.id)}
+                          disabled={fridge.isSelectDisabled}
+                        />
+                      )
+                    }
                     onClick={() => fridge.openUseSheet(item.id)}
                     editHref={`/user/fridge/ingredients/${item.id}/edit`}
                   />
@@ -175,6 +223,19 @@ export function FridgeContainer({
           )}
         </section>
       </main>
+
+      {fridge.isDiscardBarShown && (
+        <BottomBar
+          className={styles.discardBar}
+          topNotice={
+            <span className={styles.discardNotice}>선택한 재료들은 버린 재료로 들어가요</span>
+          }
+        >
+          <Button isLoading={fridge.isDiscarding} onClick={fridge.discardSelected}>
+            재료 버리기
+          </Button>
+        </BottomBar>
+      )}
 
       {fridge.live && (
         <Suspense fallback={null}>
