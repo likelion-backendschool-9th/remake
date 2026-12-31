@@ -34,25 +34,18 @@ export type QuickActionMenuOptions = {
   initialOpen: boolean;
   /** 미리보기(/dev). 남은 횟수를 받지 않는다 */
   preview: boolean;
-  /** 토글 버튼 요소. Esc로 닫거나 빠른 레시피 모달을 열 때 초점을 돌려 둘 곳 */
-  toggleButton: HTMLButtonElement | null;
 };
 
-/** 빠른 사용 메뉴의 펼침·닫힘, 글라스 준비, 빠른 레시피 생성 시작과 바깥 누르기·Esc 닫기 */
-export function useQuickActionMenu({
-  pathname,
-  initialOpen,
-  preview,
-  toggleButton,
-}: QuickActionMenuOptions) {
+/** 빠른 사용 메뉴의 펼침·닫힘, 아이콘 준비, 빠른 레시피 생성 시작과 바깥 누르기·Esc 닫기 */
+export function useQuickActionMenu({ pathname, initialOpen, preview }: QuickActionMenuOptions) {
   // 펼친 화면 주소. 다른 화면으로 가면 주소가 달라져 저절로 닫힌다
   const [openedAt, setOpenedAt] = useState<string | null>(initialOpen ? pathname : null);
   const isOpen = openedAt === pathname;
-  // 닫힌 메뉴 4개의 유리 굴절 지도와 아이콘은 버튼에 손을 댔을 때(올리기·누르기·초점) 만든다. 누르기보다 먼저 와서 펼칠 때는 준비돼 있다.
-  // 처음부터 만들면 숨겨 둔 4개 때문에 탭 화면 첫 로딩이 늦어졌고(#537), 아이콘 SVG가 탭 화면 HTML을 키웠다
-  const [isGlassArmed, setIsGlassArmed] = useState(initialOpen);
-  const armGlass = () => {
-    setIsGlassArmed(true);
+  // 닫힌 메뉴 4개의 아이콘은 버튼에 손을 댔을 때(올리기·누르기·초점) 그린다. 누르기보다 먼저 와서 펼칠 때는 준비돼 있다.
+  // 처음부터 그리면 숨겨 둔 아이콘 SVG가 탭 화면 HTML을 키운다
+  const [isMenuArmed, setIsMenuArmed] = useState(initialOpen);
+  const armMenu = () => {
+    setIsMenuArmed(true);
     // "레시피" 확인 모달 코드도 이때 미리 받아, 느린 망에서 누른 뒤 반응이 늦는 틈을 줄인다.
     // 미리 받기 실패는 무시한다(누를 때 다시 받고, 그때도 실패하면 reloadOnImportError가 새로고침)
     loadQuickRecipeFlow().catch(() => {});
@@ -65,6 +58,8 @@ export function useQuickActionMenu({
   const isRecipeQuotaExhausted = quota.data?.recipe.remaining === 0;
 
   const rootRef = useRef<HTMLElement>(null);
+  // Esc로 닫거나 빠른 레시피 모달을 열 때 초점을 돌려 둘 곳
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const { closedRef, openRef, style: toggleWidthStyle } = useToggleWidth(isOpen);
 
   // 펼친 동안: 바깥을 누르면 닫고, Esc는 닫은 뒤 초점을 버튼으로 돌린다
@@ -76,7 +71,7 @@ export function useQuickActionMenu({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setOpenedAt(null);
-      toggleButton?.focus();
+      toggleRef.current?.focus();
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -84,10 +79,10 @@ export function useQuickActionMenu({
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [isOpen, toggleButton]);
+  }, [isOpen]);
 
   const toggle = () => {
-    armGlass();
+    armMenu();
     setOpenedAt(isOpen ? null : pathname);
   };
 
@@ -96,7 +91,7 @@ export function useQuickActionMenu({
   const startQuickRecipe = () => {
     setOpenedAt(null);
     // 모달이 닫히면 초점이 돌아올 곳. 누른 버튼은 목록이 닫히며 inert가 된다
-    toggleButton?.focus();
+    toggleRef.current?.focus();
     if (isRecipeQuotaExhausted) {
       showFlashToast(RECIPE_QUOTA_EXHAUSTED_SNACKBAR);
       return;
@@ -106,12 +101,13 @@ export function useQuickActionMenu({
 
   return {
     rootRef,
+    toggleRef,
     closedRef,
     openRef,
     toggleWidthStyle,
     isOpen,
-    isGlassArmed,
-    armGlass,
+    isMenuArmed,
+    armMenu,
     toggle,
     closeMenu,
     startQuickRecipe,
