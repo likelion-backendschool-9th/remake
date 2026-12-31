@@ -16,6 +16,7 @@ import com.remake.global.config.OpenApiConfig;
 import com.remake.global.web.LoginUserId;
 import com.remake.ingredient.application.port.in.ConsumeIngredientGroupUseCase;
 import com.remake.ingredient.application.port.in.DeleteIngredientUseCase;
+import com.remake.ingredient.application.port.in.DiscardIngredientsUseCase;
 import com.remake.ingredient.application.port.in.GetFridgeUseCase;
 import com.remake.ingredient.application.port.in.GetIngredientUseCase;
 import com.remake.ingredient.application.port.in.RegisterIngredientUseCase;
@@ -44,6 +45,7 @@ public class IngredientController {
 	private final DeleteIngredientUseCase deleteIngredientUseCase;
 	private final GetFridgeUseCase getFridgeUseCase;
 	private final ConsumeIngredientGroupUseCase consumeIngredientGroupUseCase;
+	private final DiscardIngredientsUseCase discardIngredientsUseCase;
 
 	@Operation(summary = "냉장고 목록", description = "소비기한이 빠른 순입니다. status·storage·categoryCode는 모두 선택이고 없으면 전체입니다. 페이징은 없습니다. 이름·카테고리·보관 위치·단위·소비기한 날짜가 같은 재료는 한 줄로 묶어 amount는 합, id는 가장 먼저 등록된 재료, ingredientIds는 원본 id(등록 순)입니다(#614).")
 	@GetMapping
@@ -90,6 +92,13 @@ public class IngredientController {
 			@Valid @RequestBody IngredientConsumeRequest request) {
 		return IngredientConsumeResponse.from(
 				consumeIngredientGroupUseCase.consumeIngredientGroup(request.toCommand(userId, id)));
+	}
+
+	@Operation(summary = "고른 재료 한꺼번에 버리기", description = "ids의 재료마다 남은 양을 모두 버리고(DISCARDED) 재료를 지웁니다. 기록·버린 금액은 하나씩 버릴 때와 같습니다. 묶인 재료(#614)는 ids에 원본 id 하나만 있어도 묶음 전체를 버립니다. 하나라도 없으면 404이고 아무것도 버리지 않습니다.")
+	@PostMapping("/discard")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void discard(@LoginUserId Long userId, @Valid @RequestBody IngredientDiscardRequest request) {
+		discardIngredientsUseCase.discardIngredients(userId, request.ids());
 	}
 
 	@Operation(summary = "재료 삭제", description = "묶인 재료(#614)는 묶음의 원본을 모두 지웁니다.")

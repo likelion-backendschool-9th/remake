@@ -39,6 +39,7 @@
 | 검색 | 냉장고 재료 검색 없음 | 확정 |
 | 재료 행 동작 | 행을 누르면 사용 여부 시트, 행 끝 > 는 재료 수정 | 확정 |
 | 사용·버림 기록 | 사용 여부 시트에서 "사용 했어요 / 버렸어요" + 뺄 수량 + 확인. 버렸어요를 고르면 "이번 달 버린 식재료 금액에 더해져요" | 확정(피그마) |
+| 한꺼번에 버리기 | 목록의 `+` 옆 `−`를 누르면 재료를 골라 한 번에 버림. 재료마다 남은 양을 모두 버리고, 일부만 버리거나 사용으로 남기는 것은 사용 여부 시트에서 함. "폐기 재료 선택"은 기한이 지난 재료(폐기-N)만 고르고 D-DAY는 넣지 않음. 고른 재료가 하나라도 이미 없으면 아무것도 버리지 않음 | 확정(12/31, 피그마) |
 | 가진 양보다 많이 | INSUFFICIENT_QUANTITY(400). 시트는 남은 수량까지만 올리게 막음 | 확정 / 막는 방식은 제안 |
 | 남은 수량 0 | 0이 되면 재료 행을 지우고 기록은 이름과 함께 남음 | 확정 |
 | 버린 금액 | 버린 금액 = 가격 × 버린 수량 ÷ 처음 수량. 가격이 없으면 금액 없음 | 확정 |
@@ -64,6 +65,7 @@
 | 16 | PATCH | `/user/ingredients/{id}` | 바꾼 값만 보냄. 재료명이나 카테고리를 바꾸면 서버가 새 값에 맞게 단위를 다시 정해 응답에 줌(예: 대파 1단 → 양파 1개, API 답 8. API 14와 같은 결과). 단, 수정 전 `unitFollowsName`이 `true`일 때만. `false`(장바구니·이전 영수증 예외 단위, 예: 양파 200 G, 삼겹살 2 PACK)면 단위와 수량이 그대로(#233). 같은 값을 다시 보내면 그대로. 기록이 있어도 같음. `amount`를 바꾸면 `initial_amount`도 같이 바뀜(#128). 사용·버림 기록이 있으면 남은 양만 지금보다 줄일 수 있고, 처음 양과 직접 등록 지출은 그대로. 지금 남은 양보다 크면 `INVALID_INPUT` + `fieldErrors.amount`(#609). 이름·카테고리·보관 위치·수량·단위·`price`(새 값 또는 `null`)가 실제로 바뀌면 같은 트랜잭션에서 그 재료의 직접 등록 지출(`manual_ingredient_expenses`) 행의 해당 컬럼을 바뀐 값만 한 번에 바꿈. 날짜는 등록일 그대로, 영수증 재료는 지출 행이 없어 변화 없음. 같은 값을 다시 보내거나 보내지 않은 필드, `expirationDate`는 건드리지 않음. 수량은 수정 뒤 처음 양으로 들어감(#278, #358). `confirmedUnit`(#607)은 수정 뒤 단위와 다르면 아무것도 바꾸지 않고 API 15와 같은 거절. 재료 추가와 달리 수정에는 `DEFAULT` 예외가 없음(#642). 기록·직접 등록 지출·장바구니 연결이 지금 단위로 쌓여 있어서, 사전에 없는 재료도 다른 단위를 보내면 `fieldErrors.confirmedUnit`으로 거절(단위를 잘못 골랐으면 지우고 다시 추가) | `{ name?, categoryCode?, storage?, expirationDate?, price?, amount?, confirmedUnit? }` | `200 (재료 하나 모양)` | ingredients |
 | 17 | DELETE | `/user/ingredients/{id}` | 재료 삭제. 사용·버림 기록은 이름과 함께 남음 | `-` | `204` | ingredients, ingredient_logs |
 | 18 | POST | `/user/ingredients/{id}/consume` | 사용·버림 기록. 버리면 버린 금액 계산(가격이 있을 때). 0이 되면 재료 삭제 | `{ type: "USED"\|"DISCARDED", amount }` | `200 { remainingAmount, deleted, costAmount? }` | ingredients, ingredient_logs |
+| 74 | POST | `/user/ingredients/discard` | 냉장고에서 고른 재료 한꺼번에 버리기. 재료마다 남은 양을 모두 버리므로 수량은 받지 않음. 묶인 줄(#614)은 id 하나로 묶음 전체. 기록·버린 금액은 18과 같음. 하나라도 없으면 404이고 아무것도 버리지 않음 | `{ ids: [] }` | `204` | ingredients, ingredient_logs |
 | 19 | GET | `/user/ingredient-categories` | 카테고리 12개 | `-` | `200 { items: [{ code, name, imageUrl }] }` | ingredient_categories |
 
 14는 저장(15·16·21)과 같은 규칙으로 단위를 정해요. `categoryCode`를 넣으면 저장될 단위와 같아요(예: "유기농 우유" + 달걀·유제품 → `ML`). 넣지 않으면 사전 이름과 정확히 같을 때만 사전 단위이고 아니면 `EA`예요. 재료 추가(p2.2)·OCR 품목 수정(p3.3.1)은 저장 전에 카테고리가 정해져 있으니, 프론트는 카테고리가 있으면 항상 같이 보내고 이름이나 카테고리가 바뀔 때마다 다시 불러요. 숫자는 그대로 두고 단위만 바뀌므로, 미리 본 단위와 저장 단위가 다르면 입력한 양의 뜻이 바뀌기 때문이에요. `name`이 비어 있거나 없는 `categoryCode`면 `INVALID_INPUT`이에요.
@@ -108,7 +110,7 @@
 | E23 | `ingredient_edited` | 재료 수정을 저장했을 때 | edit_field | FE | P1 | 56 POST /user/events(프론트 전송) |
 | E24 | `ingredient_deleted` | 재료 수정 화면에서 삭제했을 때 | category_code | FE | P2 | 56 POST /user/events(프론트 전송) |
 | E25 | `ingredient_used` | "사용 했어요"나 요리 완료 차감으로 수량을 뺐을 때(재료마다 1건) | use_via, category_code, expiry_status, used_ratio | BE | P0 | 18 사용·버림, 32 요리 완료 |
-| E26 | `ingredient_discarded` | "버렸어요"로 수량을 뺐을 때 | category_code, expiry_status, used_ratio, has_price, cost_amount | BE | P0 | 18 사용·버림 |
+| E26 | `ingredient_discarded` | "버렸어요"로 수량을 뺐을 때 | category_code, expiry_status, used_ratio, has_price, cost_amount | BE | P0 | 18 사용·버림, 74 한꺼번에 버리기(묶음마다 1건) |
 | E27 | `ingredient_expired` | 소비기한 알림 작업(매일 오전 9시)이 기한 지난 재료를 처음 찾았을 때(재료당 1회) | category_code, has_price | BE | P0 | 서버 정기 작업 소비기한 알림(API 정의서 5장) |
 
 ## 체크리스트

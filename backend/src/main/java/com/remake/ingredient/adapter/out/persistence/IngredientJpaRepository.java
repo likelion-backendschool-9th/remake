@@ -1,6 +1,7 @@
 package com.remake.ingredient.adapter.out.persistence;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -35,6 +36,11 @@ interface IngredientJpaRepository extends JpaRepository<IngredientJpaEntity, Lon
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select i from IngredientJpaEntity i where i.id = :id and i.userId = :userId")
 	Optional<IngredientJpaEntity> findByIdAndUserIdForUpdate(@Param("id") Long id, @Param("userId") Long userId);
+
+	/** findByIdAndUserIdForUpdate의 여러 개 버전. 잠금은 id 순으로 걸린다. */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select i from IngredientJpaEntity i where i.id in :ids and i.userId = :userId order by i.id")
+	List<IngredientJpaEntity> findAllByIdsForUpdate(@Param("ids") Collection<Long> ids, @Param("userId") Long userId);
 
 	@Query("""
 			select i from IngredientJpaEntity i
