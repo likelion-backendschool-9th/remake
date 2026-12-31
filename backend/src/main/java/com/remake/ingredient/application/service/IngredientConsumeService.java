@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -149,7 +150,10 @@ public class IngredientConsumeService
 			throw new BusinessException(ErrorCode.INGREDIENT_NOT_FOUND);
 		}
 		// 잠근 뒤의 값으로 다시 묶는다. 읽은 사이에 고쳐져 고른 재료의 묶음에서 빠진 원본은 버리지 않는다.
+		// 지우는 순서는 소비기한 순으로 맞춘다. 09:00 임박 알림 배치가 한 트랜잭션에서 소비기한 순(같으면 id 순)으로 재료 행을 잡으므로,
+		// 순서가 다르면 서로 기다리다 교착이 나고 그날 모든 회원의 알림이 취소될 수 있다.
 		Map<IngredientGroupKey, List<Ingredient>> groups = locked.stream()
+				.sorted(Comparator.comparing(Ingredient::expirationDate).thenComparing(Ingredient::id))
 				.collect(Collectors.groupingBy(IngredientGroupKey::of, LinkedHashMap::new, Collectors.toList()));
 		for (List<Ingredient> group : groups.values()) {
 			if (group.stream().noneMatch(i -> ids.contains(i.id()))) {

@@ -15,14 +15,18 @@ import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.remake.global.web.LoginUserIdArgumentResolver;
 import com.remake.support.IntegrationTestSupport;
@@ -32,6 +36,9 @@ class IngredientDiscardTest extends IntegrationTestSupport {
 
 	private static final String URL = "/api/v1/user/ingredients/discard";
 	private static final LocalDate TODAY = LocalDate.of(2026, 3, 4);
+
+	@Autowired
+	private PlatformTransactionManager transactionManager;
 
 	private Long me;
 	private Long other;
@@ -169,6 +176,45 @@ class IngredientDiscardTest extends IntegrationTestSupport {
 			assertThat(statuses).containsExactlyInAnyOrder(204, 404);
 			assertThat(count("ingredients")).isZero();
 			assertThat(count("ingredient_logs")).isEqualTo(4);
+		}
+	}
+
+	@Test
+	void 임박_알림_배치가_같은_재료의_알림을_넣는_중이어도_교착_없이_버린다() throws Exception {
+		// 배치는 한 트랜잭션에서 소비기한 순으로 알림을 넣고, 넣은 재료 행을 끝날 때까지 잡는다(외래 키 확인).
+		// 등록한 순서와 소비기한 순서가 반대인 재료를 버리는 중에 배치가 다음 재료로 넘어가는 상황을 그대로 만든다
+		Long later = ingredient(me, "우유", 3, null);
+		Long sooner = ingredient(me, "치즈", 0, null);
+		ExecutorService pool = Executors.newSingleThreadExecutor();
+		try {
+			Future<Integer> discarding = new TransactionTemplate(transactionManager).execute(batch -> {
+				insertExpirySoon(sooner);
+				Future<Integer> request = pool
+						.submit(() -> mockMvc.perform(discard(me, later, sooner)).andReturn().getResponse().getStatus());
+				awaitLockWait();
+				insertExpirySoon(later);
+				return request;
+			});
+
+			assertThat(discarding.get(10, TimeUnit.SECONDS)).isEqualTo(204);
+			assertThat(leftIds()).isEmpty();
+			assertThat(count("notifications")).isEqualTo(2);
+		} finally {
+			pool.shutdownNow();
+		}
+	}
+
+	private void insertExpirySoon(Long ingredientId) {
+		jdbcTemplate.update("INSERT INTO notifications (user_id, type, ingredient_id, message, created_at) "
+				+ "VALUES (?, 'EXPIRY_SOON', ?, '임박', now())", me, ingredientId);
+	}
+
+	/** 다른 트랜잭션이 잠금을 기다리기 시작할 때까지 기다린다 */
+	private void awaitLockWait() {
+		long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+		while (jdbcTemplate.queryForObject("SELECT count(*) FROM pg_locks WHERE NOT granted", Long.class) == 0) {
+			assertThat(System.nanoTime()).as("버리기 요청이 잠금을 기다리지 않음").isLessThan(deadline);
+			Thread.onSpinWait();
 		}
 	}
 
