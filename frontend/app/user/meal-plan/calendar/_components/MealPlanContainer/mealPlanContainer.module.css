@@ -90,12 +90,20 @@
   list-style: none;
 }
 
-/* 식단표 추가 시트 아래: 남은 횟수(Remake/assist) - 버튼 - 실패 안내(Remake/assist·text/assist), 간격 8, 가운데 */
+/* 식단표 추가 시트(피그마 5783:4169): 여백 위 10·옆 15·아래 10 + 기기 안전 영역.
+   피그마 아래 28은 홈 인디케이터 18을 더한 값이라, 그 몫은 기기가 알려 주는 안전 영역으로 채운다.
+   제목·내용이 없는 시트라 내용-버튼 간격(20)도 없앤다 */
+.addSheet[data-square] {
+  gap: 0;
+  padding: var(--space-10) 0.9375rem calc(var(--space-10) + env(safe-area-inset-bottom));
+}
+
+/* 남은 횟수(Remake/assist) - 버튼 - 실패 안내(Remake/assist·text/assist), 간격 10, 가운데 */
 .addFooter {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-10);
 }
 
 .addNotice {
@@ -119,8 +127,14 @@
   justify-content: center;
   width: 100%;
   min-height: calc(100dvh - 9.5rem);
-  padding: 0 var(--layout-gutter) calc(9rem + env(safe-area-inset-bottom));
+  padding: 0 var(--layout-gutter) calc(8rem + env(safe-area-inset-bottom));
   background: linear-gradient(to bottom, #f0f1f3 27.6%, #e8f2fc);
+}
+
+/* 빈 화면 아래 고정 영역(피그마 5782:4707): 추가 시트와 같은 여백·간격(위 .addSheet) */
+.bottom[data-notice] {
+  gap: var(--space-10);
+  padding: var(--space-10) 0.9375rem calc(var(--space-10) + env(safe-area-inset-bottom));
 }
 
 /* 문구(폭 195) 바로 아래 그림(235×235), 가운데 정렬 */

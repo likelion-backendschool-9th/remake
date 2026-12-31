@@ -208,6 +208,7 @@ function MealPlanEmpty({
       <BottomBar
         topNotice={<MealPlanQuotaNotice remaining={remaining} />}
         bottomNotice={MEAL_PLAN_FAIL_NOTICE}
+        className={styles.bottom}
       >
         <Button disabled={remaining === 0} onClick={onCreate}>
           식단표 만들기
@@ -351,6 +352,7 @@ function MealPlanBody({
         title="식단표 추가"
         isHeaderHidden
         isSquare
+        sheetClassName={styles.addSheet}
         footer={
           <div className={styles.addFooter}>
             <p className={styles.addNotice}>{quotaNotice}</p>
