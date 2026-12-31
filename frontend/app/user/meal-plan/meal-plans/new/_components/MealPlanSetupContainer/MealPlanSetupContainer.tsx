@@ -126,6 +126,7 @@ function MealPlanSetupBody(options: MealPlanSetupBodyOptions) {
       <BottomBar
         topNotice={<MealPlanQuotaNotice remaining={options.defaults.remainingPlans} />}
         bottomNotice={MEAL_PLAN_FAIL_NOTICE}
+        className={styles.bottom}
       >
         <Button disabled={!setup.canSubmit} isLoading={setup.isSubmitting} onClick={setup.submit}>
           식단표 만들기
