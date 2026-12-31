@@ -331,9 +331,11 @@ export function useFridgeContainer({
 
   const discardMutation = useDiscardIngredientsMutation();
   const isDiscarding = discardMutation.isPending;
-  // 그사이 다시 받은 목록에서 없어진 재료는 고른 것에서도 빠진다
-  const selectedItems = isSelecting ? visible.filter((item) => selectedIds.has(item.id)) : [];
   const canSelect = !isLoading && !isListStale && !loadError && visible.length > 0;
+  // 그사이 다시 받은 목록에서 없어진 재료는 고른 것에서도 빠진다. 목록 자리에 오류 안내가 있으면(다시 받기 실패, 이전 값은 남아 있음)
+  // 고른 재료가 보이지 않으므로 버릴 수 없게 비운다. 다시 받으면 고른 것이 돌아온다
+  const selectedItems =
+    isSelecting && canSelect ? visible.filter((item) => selectedIds.has(item.id)) : [];
 
   const toggleSelecting = () => {
     setIsSelecting((prev) => !prev);
@@ -374,29 +376,28 @@ export function useFridgeContainer({
     });
   };
 
-  const discardSelected = () => {
+  const discardSelected = async () => {
     const targets = selectedItems;
     if (targets.length === 0 || isDiscarding) return;
     basketSnackbar.dismiss();
     if (live) {
-      // E26(ingredient_discarded)은 재료마다 서버가 보낸다
-      discardMutation.mutate(
-        targets.map((item) => item.id),
-        {
-          onSuccess: () => finishDiscard(targets),
-          // 실패하면 하나도 버려지지 않는다. 고른 것을 그대로 두어 바로 다시 누를 수 있게 한다
-          onError: (error) => {
-            trackErrorShown(error);
-            toast.show({
-              variant: "error",
-              message:
-                isApiError(error) && error.code === "INGREDIENT_NOT_FOUND"
-                  ? DISCARD_STALE_MESSAGE
-                  : USE_FAILED_MESSAGE,
-            });
-          },
-        },
-      );
+      // E26(ingredient_discarded)은 재료마다 서버가 보낸다.
+      // mutate의 콜백은 응답 전에 다른 화면으로 가면 불리지 않는다. 떠난 화면은 숨겨진 채 상태가 남으므로(cacheComponents의 Activity)
+      // 돌아왔을 때 고르는 상태가 그대로이고 결과도 알 수 없게 된다. 그래서 mutateAsync로 결과를 끝까지 받는다
+      try {
+        await discardMutation.mutateAsync(targets.map((item) => item.id));
+        finishDiscard(targets);
+      } catch (error) {
+        // 실패하면 하나도 버려지지 않는다. 고른 것을 그대로 두어 바로 다시 누를 수 있게 한다
+        trackErrorShown(error);
+        toast.show({
+          variant: "error",
+          message:
+            isApiError(error) && error.code === "INGREDIENT_NOT_FOUND"
+              ? DISCARD_STALE_MESSAGE
+              : USE_FAILED_MESSAGE,
+        });
+      }
       return;
     }
     if (simulateUseFailure) {
