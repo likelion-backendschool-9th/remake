@@ -1,7 +1,7 @@
-/* 피그마 플로팅 버튼(6425:7622 / 6425:7749).
-   자리: 앱 폭(480) 안 오른쪽 16, 화면 아래에서 35(피그마 800 - 765). 아이폰 홈 바 안전 영역(약 34)도 이 안에 든다.
+/* 피그마 플로팅 버튼(액션 전 6810:6558 / 액션 후 6810:6594).
+   자리: 앱 폭(480) 안 오른쪽 16, 화면 아래에서 30(피그마 800 - 770). 아이폰 홈 바 안전 영역(약 34)이 더 크면 그 위에 둔다.
    하단 고정 영역이 있으면 그 위 12(lib/bottom-bar-inset). 이 값과 탭 화면 아래 여백은 globals.css의 --quick-action-fab-* 하나로 맞춘다.
-   버튼 사이 5, 닫기 버튼에 가까운 것부터 쌓인다. 빈 곳은 아래 화면을 누를 수 있게 비운다 */
+   버튼 사이 12, 닫기 버튼에 가까운 것부터 쌓인다. 빈 곳은 아래 화면을 누를 수 있게 비운다 */
 .root {
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
@@ -17,7 +17,7 @@
   display: flex;
   flex-direction: column-reverse;
   align-items: flex-end;
-  gap: 0.3125rem;
+  gap: var(--space-12);
   pointer-events: none;
 }
 
@@ -31,30 +31,31 @@
   display: flex;
   flex-direction: column-reverse;
   align-items: flex-end;
-  gap: 0.3125rem;
+  gap: var(--space-12);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* 리퀴드 글라스 알약(피그마 GLASS: 굴절 0.8·깊이 10·분산 0.5·빛 -45° 0.8·흐림 0)
-   - 채우기 #D6E6FD 20%, 그림자 (0,2) blur 4 검정 20%, radius 100, 여백 6/8, 간격 5
-   - 굴절·분산·흐림 대체·빛 반사·광택은 app/_components/LiquidGlass(useLiquidGlass)가 그린다 */
-.glass {
+/* 뒤 배경이 흐리게 비치는 알약
+   - 채우기 #D6E6FD 20%, 그림자 (0,2) blur 5 검정 20%, radius 100, 여백 8/12, 간격 5
+   - 배경 블러: 피그마 Background blur 20 = CSS blur(10px)(피그마 값은 CSS 표준편차의 2배) */
+.button {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.3125rem;
-  padding: 0.375rem 0.5rem;
+  padding: var(--space-8) var(--space-12);
   overflow: clip;
   border: 0;
   border-radius: var(--radius-full);
   background: rgba(214, 230, 253, 0.2);
-  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(10px);
   color: var(--color-text-primary);
-  /* 피그마 Pretendard SemiBold 12, 행간 140%(같은 글자 토큰 없음) */
-  font: 600 0.75rem/1.4 var(--font-family-base);
+  /* 피그마 Pretendard SemiBold 16, 행간 140%(같은 글자 토큰 없음) */
+  font: 600 1rem/1.4 var(--font-family-base);
   text-decoration: none;
   white-space: nowrap;
   pointer-events: auto;
@@ -63,29 +64,29 @@
   transition: scale 0.12s ease;
 }
 
-.glass:active {
+.button:active {
   scale: 0.95;
 }
 
-.glass:focus-visible {
+.button:focus-visible {
   outline: 2px solid var(--color-brand-primary);
   outline-offset: 2px;
 }
 
 .icon {
   flex: none;
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
-/* "빠른 사용" ↔ "닫기": 두 글자 묶음을 한 칸에 겹치고, 버튼 폭은 보이는 묶음 폭(+ 옆 여백 16)으로 부드럽게 바뀐다.
-   재기 전에는 피그마 "빠른 사용" 폭(64 + 16 = 80) */
+/* "빠른 사용" ↔ "닫기": 두 글자 묶음을 한 칸에 겹치고, 버튼 폭은 보이는 묶음 폭(+ 옆 여백 24)으로 부드럽게 바뀐다.
+   재기 전에는 피그마 "빠른 사용" 폭(60 + 24 = 84) */
 .toggle {
   display: grid;
   grid-template-columns: max-content;
   justify-content: center;
   align-items: center;
-  width: calc(var(--face-width, 4rem) + 1rem);
+  width: calc(var(--face-width, 3.75rem) + 1.5rem);
   transition:
     width 0.32s var(--ease-out),
     scale 0.12s ease;
@@ -115,7 +116,7 @@
 
 /* 바로 가기: 펼칠 때 닫기 버튼에 가까운 것부터 45ms씩 늦게 아래에서 위로 떠오르며 나타난다.
    접을 때는 먼 것부터 35ms씩 늦게 내려가며 사라지고, 다 사라진 뒤 visibility로 숨긴다.
-   투명도는 유리 버튼 자신에 건다(부모에 걸면 그동안 뒤 배경을 못 읽어 굴절이 사라진다) */
+   투명도는 버튼 자신에 건다(부모에 걸면 그동안 뒤 배경을 못 읽어 블러가 사라진다) */
 .item {
   --enter-delay: calc(var(--order) * 45ms);
   --exit-delay: calc((var(--count) - 1 - var(--order)) * 35ms);
@@ -167,14 +168,17 @@
   }
 }
 
-/* 투명도 줄이기는 LiquidGlass 겹이 불투명한 바탕으로 덮는다(--glass-solid) */
-.glass {
-  --glass-solid: #edf4fe;
+/* 투명도 줄이기: 비치는 배경 대신 불투명한 연한 바탕을 쓴다 */
+@media (prefers-reduced-transparency: reduce) {
+  .button {
+    background: #edf4fe;
+    backdrop-filter: none;
+  }
 }
 
 /* 고대비(강제 색상): 배경이 사라지므로 테두리로 버튼 모양을 남긴다 */
 @media (forced-colors: active) {
-  .glass {
+  .button {
     border: 1px solid ButtonText;
   }
 }
