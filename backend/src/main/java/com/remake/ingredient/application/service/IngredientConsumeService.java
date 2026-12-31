@@ -4,10 +4,15 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +27,7 @@ import com.remake.ingredient.application.port.in.ConsumeIngredientCommand;
 import com.remake.ingredient.application.port.in.ConsumeIngredientGroupUseCase;
 import com.remake.ingredient.application.port.in.ConsumeIngredientResult;
 import com.remake.ingredient.application.port.in.ConsumeIngredientUseCase;
+import com.remake.ingredient.application.port.in.DiscardIngredientsUseCase;
 import com.remake.ingredient.application.port.out.DeleteIngredientPort;
 import com.remake.ingredient.application.port.out.LoadIngredientCategoryPort;
 import com.remake.ingredient.application.port.out.LoadIngredientPort;
@@ -46,7 +52,8 @@ import lombok.RequiredArgsConstructor;
  */
 @Service
 @RequiredArgsConstructor
-public class IngredientConsumeService implements ConsumeIngredientUseCase, ConsumeIngredientGroupUseCase {
+public class IngredientConsumeService
+		implements ConsumeIngredientUseCase, ConsumeIngredientGroupUseCase, DiscardIngredientsUseCase {
 
 	private final LoadIngredientPort loadIngredientPort;
 	private final LoadIngredientCategoryPort loadIngredientCategoryPort;
@@ -123,7 +130,47 @@ public class IngredientConsumeService implements ConsumeIngredientUseCase, Consu
 			throw new BusinessException(ErrorCode.INSUFFICIENT_QUANTITY, ErrorCode.INSUFFICIENT_QUANTITY.getMessage(),
 					Map.of("remaining", total));
 		}
-		long dDay = ExpiryPolicy.dDay(target.expirationDate(), LocalDate.now(clock));
+		return takeFromGroup(command, group);
+	}
+
+	@Override
+	@Transactional
+	public void discardIngredients(Long userId, List<Long> ingredientIds) {
+		if (ingredientIds == null || ingredientIds.isEmpty()) {
+			throw new BusinessException(ErrorCode.INVALID_INPUT, "버릴 재료를 골라야 합니다.");
+		}
+		Set<Long> ids = new HashSet<>(ingredientIds);
+		// 고른 재료와 같은 묶음의 원본을 먼저 잠그지 않고 찾은 뒤, 모든 묶음의 원본을 id 순으로 한 번에 잠근다.
+		List<Ingredient> mine = loadIngredientPort.loadByUserId(userId, null, null);
+		Set<IngredientGroupKey> selected = mine.stream().filter(i -> ids.contains(i.id())).map(IngredientGroupKey::of)
+				.collect(Collectors.toSet());
+		List<Ingredient> locked = loadIngredientPort.loadAllForUpdate(
+				mine.stream().filter(i -> selected.contains(IngredientGroupKey.of(i))).map(Ingredient::id).toList(), userId);
+		if (locked.stream().filter(i -> ids.contains(i.id())).count() != ids.size()) {
+			throw new BusinessException(ErrorCode.INGREDIENT_NOT_FOUND);
+		}
+		// 잠근 뒤의 값으로 다시 묶는다. 읽은 사이에 고쳐져 고른 재료의 묶음에서 빠진 원본은 버리지 않는다.
+		// 지우는 순서는 소비기한 순으로 맞춘다. 09:00 임박 알림 배치가 한 트랜잭션에서 소비기한 순(같으면 id 순)으로 재료 행을 잡으므로,
+		// 순서가 다르면 서로 기다리다 교착이 나고 그날 모든 회원의 알림이 취소될 수 있다.
+		Map<IngredientGroupKey, List<Ingredient>> groups = locked.stream()
+				.sorted(Comparator.comparing(Ingredient::expirationDate).thenComparing(Ingredient::id))
+				.collect(Collectors.groupingBy(IngredientGroupKey::of, LinkedHashMap::new, Collectors.toList()));
+		for (List<Ingredient> group : groups.values()) {
+			if (group.stream().noneMatch(i -> ids.contains(i.id()))) {
+				continue;
+			}
+			BigDecimal total = group.stream().map(Ingredient::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
+			takeFromGroup(new ConsumeIngredientCommand(userId, group.getFirst().id(), IngredientLogType.DISCARDED, total,
+					ConsumeVia.CONSUME), group);
+		}
+	}
+
+	/** 잠근 묶음에서 command의 양을 뺀다. 양은 묶음에 남은 양의 합 이하여야 한다. 기록은 원본 행별로, 이벤트는 묶음에 한 번 남긴다. */
+	private ConsumeIngredientResult takeFromGroup(ConsumeIngredientCommand command, List<Ingredient> group) {
+		// 카테고리와 소비기한은 묶음 기준이라 원본끼리 같다.
+		Ingredient first = group.getFirst();
+		BigDecimal amount = command.amount();
+		long dDay = ExpiryPolicy.dDay(first.expirationDate(), LocalDate.now(clock));
 		BigDecimal initialTotal = group.stream().map(Ingredient::initialAmount)
 				.reduce(BigDecimal.ZERO, BigDecimal::add);
 		BigDecimal left = amount;
@@ -153,7 +200,7 @@ public class IngredientConsumeService implements ConsumeIngredientUseCase, Consu
 			remaining = remaining.add(ingredient.amount());
 			allDeleted &= ingredient.isEmpty();
 		}
-		trackEvent(command, target.userId(), target.categoryId(), dDay, usedRatio(amount, initialTotal), costTotal);
+		trackEvent(command, first.userId(), first.categoryId(), dDay, usedRatio(amount, initialTotal), costTotal);
 		return new ConsumeIngredientResult(remaining, allDeleted, costTotal);
 	}
 

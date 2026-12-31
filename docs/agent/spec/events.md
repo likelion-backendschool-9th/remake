@@ -103,7 +103,7 @@ E88 vs E89: `subscription_ended` covers ends **without** a cooling-off refund (p
 | E23 | `ingredient_edited` | CLIENT | P1 | edit_field | - | 56 (frontend) | frontend (assigned by 이준호) |
 | E24 | `ingredient_deleted` | CLIENT | P2 | category_code | - | 56 (frontend) | frontend (assigned by 이준호) |
 | E25 | `ingredient_used` | SERVER | P0 | use_via, category_code, expiry_status, used_ratio | M00, M07 | 18 `POST /user/ingredients/{id}/consume`<br>32 `POST /user/recipes/{id}/cook` | 김재연 (18), 김종수 (32) |
-| E26 | `ingredient_discarded` | SERVER | P0 | category_code, expiry_status, used_ratio, has_price, cost_amount | M00, M07, M18 | 18 `POST /user/ingredients/{id}/consume` | 김재연 |
+| E26 | `ingredient_discarded` | SERVER | P0 | category_code, expiry_status, used_ratio, has_price, cost_amount | M00, M07, M18 | 18 `POST /user/ingredients/{id}/consume`<br>74 `POST /user/ingredients/discard` (one per API 12 row) | 김재연 |
 | E27 | `ingredient_expired` | SERVER | P0 | category_code, has_price | M00, M07 | job: expiry notifications | 이상호 |
 
 ### Receipts

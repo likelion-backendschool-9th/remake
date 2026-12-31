@@ -1,5 +1,6 @@
 package com.remake.ingredient.adapter.out.persistence;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -57,6 +58,17 @@ class IngredientPersistenceAdapter implements LoadIngredientPort, SaveIngredient
 	public List<Ingredient> loadGroupForUpdate(IngredientGroupKey key) {
 		return repository.findGroupForUpdate(key.userId(), key.name(), key.categoryId(), key.storage(), key.unit(),
 				key.expirationDate()).stream()
+				.map(entity -> {
+					entityManager.refresh(entity);
+					return entity.toDomain();
+				})
+				.toList();
+	}
+
+	/** loadByIdAndUserIdForUpdate와 같은 이유로, 잠근 뒤 DB의 지금 값으로 다시 읽는다. */
+	@Override
+	public List<Ingredient> loadAllForUpdate(Collection<Long> ingredientIds, Long userId) {
+		return repository.findAllByIdsForUpdate(ingredientIds, userId).stream()
 				.map(entity -> {
 					entityManager.refresh(entity);
 					return entity.toDomain();
